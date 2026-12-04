@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { clean, imgOk, money, normPhone } from "@/lib/sanitize";
+import { clean, count, imgOk, money, normPhone, toId } from "@/lib/sanitize";
 
 describe("sanitize", () => {
   test("normPhone accepts +880 and local forms", () => {
@@ -18,6 +18,19 @@ describe("sanitize", () => {
     expect(money("12.6")).toBe(13);
     expect(money(-4)).toBe(0);
     expect(money("x")).toBe(0);
+  });
+  test("toId keeps only whole ids that fit the database", () => {
+    expect(toId("12")).toBe(12);
+    expect(toId(7)).toBe(7);
+    expect(toId("abc")).toBe(0);
+    expect(toId("1.5")).toBe(0);
+    expect(toId(-3)).toBe(0);
+    expect(toId(null)).toBe(0);
+    expect(toId(2 ** 31)).toBe(0);
+  });
+  test("money and count stay inside the database integer range", () => {
+    expect(money(1e12)).toBe(2147483647);
+    expect(count("1e12")).toBe(2147483647);
   });
   test("imgOk allows only /img/ keys and https", () => {
     expect(imgOk("/img/abc-1.jpg")).toBe("/img/abc-1.jpg");

@@ -13,13 +13,13 @@ export async function listSuppliers(): Promise<Supplier[]> {
       id: suppliers.id, name: suppliers.name, phone: suppliers.phone, email: suppliers.email, address: suppliers.address,
       note: suppliers.note, created_at: suppliers.createdAt,
       purchases: count(purchases.id),
-      total: sql<number>`coalesce(sum(${purchases.total}), 0)`,
-      paid: sql<number>`coalesce(sum(${purchases.paid}), 0)`,
+      total: sql<number>`coalesce(sum(${purchases.total}), 0)`.mapWith(Number),
+      paid: sql<number>`coalesce(sum(${purchases.paid}), 0)`.mapWith(Number),
     })
     .from(suppliers)
     .leftJoin(purchases, eq(purchases.supplierId, suppliers.id))
     .groupBy(suppliers.id)
-    .orderBy(sql`lower(${suppliers.name})`);
+    .orderBy(sql`lower(${suppliers.name}) collate "C"`); // A–Z by character code, like D1 did
 }
 
 export async function createSupplier(input: SupplierInput): Promise<number> {

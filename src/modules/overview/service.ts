@@ -18,13 +18,13 @@ export async function buildOverview(range: string): Promise<Overview> {
         id: purchases.supplierId,
         name: sql<string>`coalesce(${suppliers.name}, '(deleted)')`,
         purchases: count(),
-        total: sql<number>`sum(${purchases.total})`,
-        paid: sql<number>`sum(${purchases.paid})`,
+        total: sql<number>`sum(${purchases.total})`.mapWith(Number),
+        paid: sql<number>`sum(${purchases.paid})`.mapWith(Number),
       })
       .from(purchases)
       .leftJoin(suppliers, eq(suppliers.id, purchases.supplierId))
       .where(fromDate ? gte(purchases.date, fromDate) : undefined)
-      .groupBy(purchases.supplierId)
+      .groupBy(purchases.supplierId, suppliers.name)
       .orderBy(desc(sql`sum(${purchases.total})`)),
   ]);
   return computeOverview({

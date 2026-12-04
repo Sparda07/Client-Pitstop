@@ -1,4 +1,4 @@
-import { clean, normPhone } from "@/lib/sanitize";
+import { clean, normPhone, toId } from "@/lib/sanitize";
 import type { DeliveryArea, PayMethod } from "./types";
 
 /** One requested cart line: product id, option id (0 = none), quantity. */
@@ -28,7 +28,7 @@ const PAY_METHODS: PayMethod[] = ["cod", "bkash", "nagad"];
 export function parseOrderInput(b: Record<string, unknown>): OrderInput {
   const merged = new Map<string, OrderLine>(); // "productId-variantId" → line
   for (const i of Array.isArray(b.items) ? (b.items as Record<string, unknown>[]).slice(0, 30) : []) {
-    const id = Number(i.id), vid = Number(i.variantId) || 0, q = Math.floor(Number(i.qty));
+    const id = toId(i.id), vid = toId(i.variantId), q = Math.floor(Number(i.qty));
     if (!(id > 0 && q > 0 && q < 100)) continue;
     const key = id + "-" + vid;
     merged.set(key, { id, vid, q: (merged.get(key)?.q || 0) + q });

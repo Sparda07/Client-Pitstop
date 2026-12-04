@@ -1,14 +1,21 @@
-// Database tables. Same tables and columns as the original schema.sql.
-// Phase 2 (Supabase) swaps sqlite-core for pg-core here; the rest of the app keeps using these names.
+// Database tables (PostgreSQL on Supabase). Same tables and columns as the original D1 schema.
+// Change a table here, then run `npm run db:generate` to write the SQL migration into drizzle/.
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import type { OrderItem } from "@/modules/orders/types";
 import type { PurchaseItem } from "@/modules/purchases/types";
 
-const createdAt = () => text("created_at").notNull().default(sql`(datetime('now'))`); // DIALECT: UTC "YYYY-MM-DD HH:MM:SS"
+/** Auto-numbered id. "By default" so copied rows can keep their old ids. */
+const id = () => integer("id").primaryKey().generatedByDefaultAsIdentity();
 
-export const products = sqliteTable("products", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+/** UTC time of insert, read back as "YYYY-MM-DD HH:MM:SS" (whole seconds), the same text D1 used. */
+const createdAt = () =>
+  timestamp("created_at", { mode: "string", precision: 0 }).notNull().default(sql`(now() at time zone 'utc')`);
+
+// RLS is on with no policies: the public Data API sees nothing. The site connects as the database owner.
+
+export const products = pgTable("products", {
+  id: id(),
   name: text("name").notNull(),
   category: text("category").notNull().default(""),
   /** number as text, or words such as "On request" */
@@ -17,12 +24,12 @@ export const products = sqliteTable("products", {
   img: text("img").notNull().default(""),
   description: text("description").notNull().default(""),
   cost: integer("cost").notNull().default(0),
-});
+}).enableRLS();
 
-export const variants = sqliteTable(
+export const variants = pgTable(
   "variants",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: id(),
     productId: integer("product_id").notNull(),
     color: text("color").notNull().default(""),
     version: text("version").notNull().default(""),
@@ -34,10 +41,10 @@ export const variants = sqliteTable(
     img: text("img").notNull().default(""),
   },
   (t) => [index("variants_product").on(t.productId)],
-);
+).enableRLS();
 
-export const orders = sqliteTable("orders", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const orders = pgTable("orders", {
+  id: id(),
   orderNo: text("order_no").notNull().default(""),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
@@ -45,47 +52,47 @@ export const orders = sqliteTable("orders", {
   district: text("district").notNull(),
   address: text("address").notNull(),
   note: text("note").notNull().default(""),
-  items: text("items", { mode: "json" }).notNull().$type<OrderItem[]>(),
+  items: jsonb("items").notNull().$type<OrderItem[]>(),
   delivery: integer("delivery").notNull().default(0),
   total: integer("total").notNull().default(0),
   pay: text("pay").notNull(),
   trx: text("trx").notNull().default(""),
   status: text("status").notNull().default("pending"),
   createdAt: createdAt(),
-});
+}).enableRLS();
 
-export const settings = sqliteTable("settings", {
+export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: text("value"),
-});
+}).enableRLS();
 
-export const suppliers = sqliteTable("suppliers", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const suppliers = pgTable("suppliers", {
+  id: id(),
   name: text("name").notNull(),
   phone: text("phone").notNull().default(""),
   email: text("email").notNull().default(""),
   address: text("address").notNull().default(""),
   note: text("note").notNull().default(""),
   createdAt: createdAt(),
-});
+}).enableRLS();
 
-export const purchases = sqliteTable(
+export const purchases = pgTable(
   "purchases",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: id(),
     ref: text("ref").notNull().default(""),
     supplierId: integer("supplier_id").notNull(),
     /** "YYYY-MM-DD" */
     date: text("date").notNull(),
-    items: text("items", { mode: "json" }).notNull().$type<PurchaseItem[]>(),
+    items: jsonb("items").notNull().$type<PurchaseItem[]>(),
     total: integer("total").notNull().default(0),
     paid: integer("paid").notNull().default(0),
     note: text("note").notNull().default(""),
-    stocked: integer("stocked", { mode: "boolean" }).notNull().default(true),
+    stocked: boolean("stocked").notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [index("purchases_supplier").on(t.supplierId)],
-);
+).enableRLS();
 
 export type ProductRow = typeof products.$inferSelect;
 export type VariantRow = typeof variants.$inferSelect;

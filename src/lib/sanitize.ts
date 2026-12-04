@@ -3,11 +3,20 @@
 /** Trimmed string, cut to `max` characters. null/undefined become "". */
 export const clean = (v: unknown, max: number): string => String(v ?? "").trim().slice(0, max);
 
+/** Largest value a Postgres `integer` column holds. */
+const MAX_INT = 2147483647;
+
 /** Whole taka amount, never negative. */
-export const money = (v: unknown): number => Math.max(0, Math.round(Number(v) || 0));
+export const money = (v: unknown): number => Math.min(MAX_INT, Math.max(0, Math.round(Number(v) || 0)));
 
 /** Whole count, never negative. */
-export const count = (v: unknown): number => Math.max(0, Math.floor(Number(v) || 0));
+export const count = (v: unknown): number => Math.min(MAX_INT, Math.max(0, Math.floor(Number(v) || 0)));
+
+/** A row id from the browser or URL. 0 (matches nothing) when it is not a whole number the database can hold. */
+export const toId = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 && n <= MAX_INT ? n : 0;
+};
 
 /** Only our own /img/<key> photos or https links are allowed as image URLs. */
 export const imgOk = (s: string): string => (/^(\/img\/[\w.-]+|https:\/\/.+)$/.test(s) ? s : "");

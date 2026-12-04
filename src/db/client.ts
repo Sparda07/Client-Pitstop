@@ -1,19 +1,45 @@
-// Database connection. Phase 2 (Supabase) replaces this file with a Postgres client.
-import { drizzle } from "drizzle-orm/d1";
-import type { BatchItem } from "drizzle-orm/batch";
-import { getEnv } from "@/lib/cloudflare";
+// Database connection: Drizzle + postgres.js, through the Supabase transaction pooler (DATABASE_URL).
+import type { PgDatabase } from "drizzle-orm/pg-core";
+import { drizzle, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { getContext } from "@/lib/cloudflare";
 import * as schema from "./schema";
 
-/** Drizzle database for the current request. */
-export async function getDb() {
-  return drizzle((await getEnv()).DB, { schema });
+function connect(url: string) {
+  // prepare: false — the transaction pooler (port 6543) does not keep prepared statements.
+  // fetch_types: false — skips an extra type lookup on every new connection; no custom types are used.
+  // max: 1 — one connection per request; parallel queries are pipelined on it (one TLS handshake instead of several).
+  return drizzle(postgres(url, { prepare: false, fetch_types: false, max: 1, idle_timeout: 20 }), { schema });
 }
 
-export type Db = Awaited<ReturnType<typeof getDb>>;
-export type Statement = BatchItem<"sqlite">;
+export type Db = ReturnType<typeof connect>;
+/** The database or an open transaction. Both run the same queries. */
+export type Conn = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;
 
-/** Runs several write statements as one all-or-nothing batch. */
-export async function runBatch(db: Db, statements: Statement[]): Promise<void> {
-  if (!statements.length) return;
-  await db.batch(statements as [Statement, ...Statement[]]); // DIALECT: D1 batch; Postgres uses db.transaction
+// One connection per request: Cloudflare Workers cannot reuse a socket in a later request.
+// The context object is new for every request in production. In `next dev` it is one shared object, so all
+// routes share one connection (kept on globalThis because dev loads this file once per route).
+const g = globalThis as { __pitstopDb?: WeakMap<object, Db> };
+const pools = (g.__pitstopDb ??= new WeakMap<object, Db>());
+
+/** Drizzle database for the current request. */
+export async function getDb(): Promise<Db> {
+  const ctx = await getContext();
+  let db = pools.get(ctx);
+  if (!db) {
+    if (!ctx.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (.dev.vars locally, `wrangler secret put` in production)");
+    db = connect(ctx.env.DATABASE_URL);
+    pools.set(ctx, db);
+  }
+  return db;
+}
+
+/**
+ * Runs several write statements, in order, as one all-or-nothing transaction.
+ * Build every statement from `tx`, never from `db`: with one connection, a `db` query would wait for the transaction forever.
+ */
+export async function runBatch(db: Db, build: (tx: Conn) => PromiseLike<unknown>[]): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const statement of build(tx)) await statement;
+  });
 }

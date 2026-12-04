@@ -1,10 +1,10 @@
 import { desc, eq } from "drizzle-orm";
-import type { Db } from "@/db/client";
+import type { Conn } from "@/db/client";
 import { purchases, suppliers } from "@/db/schema";
 import type { Purchase } from "./types";
 
 /** Newest first (by date, then entry), up to 1000. */
-export async function listPurchases(db: Db): Promise<Purchase[]> {
+export async function listPurchases(db: Conn): Promise<Purchase[]> {
   const rows = await db
     .select({ p: purchases, supplierName: suppliers.name })
     .from(purchases)

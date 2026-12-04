@@ -1,6 +1,5 @@
--- Fixed demo data for screenshots. Wipes all tables first.
-DELETE FROM variants; DELETE FROM products; DELETE FROM orders; DELETE FROM settings; DELETE FROM suppliers; DELETE FROM purchases;
-DELETE FROM sqlite_sequence;
+-- Fixed demo data for screenshots. Wipes all tables first (npm run db:seed, local database only).
+TRUNCATE variants, products, orders, settings, suppliers, purchases RESTART IDENTITY;
 INSERT INTO products (id,name,category,price,qty,img,description,cost) VALUES
  (1,'Full-face helmet','Helmets','6500',12,'/images/service-accessories.jpg','DOT certified, size M–XL',4800),
  (2,'Riding gloves','Riding gear','2200',0,'','Knuckle armour',1500),
@@ -19,4 +18,4 @@ INSERT INTO suppliers (id,name,phone,email,address,note,created_at) VALUES
  (1,'Dhaka Moto Parts','01933333333','parts@example.com','Bangshal, Dhaka','Main supplier','2026-10-01 09:00:00'),
  (2,'Gear House','01644444444','','Banani','','2026-10-05 09:00:00');
 INSERT INTO purchases (id,ref,supplier_id,date,items,total,paid,note,stocked,created_at) VALUES
- (1,'PU-1001',1,'2026-11-01','[{"productId":4,"variantId":0,"name":"Engine oil 10W-40 1L","variant":"","qty":30,"cost":800}]',24000,20000,'First batch',1,'2026-11-01 09:00:00');
+ (1,'PU-1001',1,'2026-11-01','[{"productId":4,"variantId":0,"name":"Engine oil 10W-40 1L","variant":"","qty":30,"cost":800}]',24000,20000,'First batch',true,'2026-11-01 09:00:00');

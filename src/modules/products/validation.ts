@@ -1,4 +1,4 @@
-import { clean, count, imgOk, money } from "@/lib/sanitize";
+import { clean, count, imgOk, money, toId } from "@/lib/sanitize";
 
 export interface ProductInput {
   name: string;
@@ -41,7 +41,7 @@ export function parseProductInput(b: Body): ProductInput {
 export function parseVariantInputs(arr: unknown): VariantInput[] {
   return (Array.isArray(arr) ? (arr as Body[]).slice(0, 60) : [])
     .map((v) => ({
-      id: Number(v.id) || 0,
+      id: toId(v.id),
       color: clean(v.color, 40),
       version: clean(v.version, 40),
       price: clean(v.price, 40),

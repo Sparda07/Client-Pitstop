@@ -11,10 +11,9 @@ export async function getSettings(): Promise<Settings> {
 
 export async function saveSettings(s: Settings): Promise<void> {
   const db = await getDb();
-  await runBatch(
-    db,
+  await runBatch(db, (tx) =>
     Object.entries(s).map(([key, v]) =>
-      db
+      tx
         .insert(settings)
         .values({ key, value: typeof v === "boolean" ? (v ? "1" : "0") : String(v) })
         .onConflictDoUpdate({ target: settings.key, set: { value: sql`excluded.value` } }),

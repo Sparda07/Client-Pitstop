@@ -31,7 +31,7 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
 
   const db = await getDb();
   if (pay !== "cod") {
-    const used = await db.select({ id: orders.id }).from(orders).where(and(eq(orders.trx, trx), ne(orders.status, "cancelled"))).limit(1).get();
+    const [used] = await db.select({ id: orders.id }).from(orders).where(and(eq(orders.trx, trx), ne(orders.status, "cancelled"))).limit(1);
     if (used) throw bad("This Transaction ID was already used");
   }
 
@@ -80,12 +80,11 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
 export async function changeOrderStatus(id: number, status: unknown): Promise<void> {
   if (!isOrderStatus(status)) throw bad("Unknown status");
   const db = await getDb();
-  const o = await db.select({ status: orders.status, items: orders.items }).from(orders).where(eq(orders.id, id)).get();
+  const [o] = await db.select({ status: orders.status, items: orders.items }).from(orders).where(eq(orders.id, id)).limit(1);
   if (!o) throw new HttpError(404, "Order not found");
 
   const items = o.items ?? [];
   const was = TAKES_STOCK.has(o.status), will = TAKES_STOCK.has(status);
-  const ops = [];
   if (!was && will) {
     for (const i of items) {
       const have = await stockOf(db, i);
@@ -93,10 +92,10 @@ export async function changeOrderStatus(id: number, status: unknown): Promise<vo
         throw new HttpError(409, `Not enough stock for ${i.name}${i.variant ? " (" + i.variant + ")" : ""} (${have} left)`);
       }
     }
-    for (const i of items) ops.push(adjustStock(db, i, -i.qty));
-  } else if (was && !will) {
-    for (const i of items) ops.push(adjustStock(db, i, i.qty));
   }
-  ops.push(db.update(orders).set({ status }).where(eq(orders.id, id)));
-  await runBatch(db, ops);
+  const delta = !was && will ? -1 : was && !will ? 1 : 0;
+  await runBatch(db, (tx) => [
+    ...(delta ? items.map((i) => adjustStock(tx, i, delta * i.qty)) : []),
+    tx.update(orders).set({ status }).where(eq(orders.id, id)),
+  ]);
 }

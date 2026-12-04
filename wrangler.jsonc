@@ -8,7 +8,8 @@
   "observability": { "enabled": true },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pitstop-1216" }],
 
-  // >>> FILL IN: your D1 database (Cloudflare dashboard > D1 > your database)
+  // The database is Supabase Postgres now: set its URL with `npx wrangler secret put DATABASE_URL`.
+  // OLD D1 database: the site no longer uses it. Only `npm run db:copy-d1` reads it. Remove after the data is copied.
   "d1_databases": [
     { "binding": "DB", "database_name": "pitstop", "database_id": "04564afa-e4f3-48c1-b6d3-c589745fced4" }
   ],

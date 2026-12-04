@@ -1,5 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
-import type { Db } from "@/db/client";
+import type { Conn } from "@/db/client";
 import { orders, products, variants, type OrderRow } from "@/db/schema";
 import type { DeliveryArea, Order, OrderStatus, PayMethod } from "./types";
 
@@ -10,21 +10,21 @@ export const toOrder = (r: OrderRow): Order => ({
 });
 
 /** Newest first. */
-export async function listOrders(db: Db, limit?: number): Promise<Order[]> {
+export async function listOrders(db: Conn, limit?: number): Promise<Order[]> {
   const q = db.select().from(orders).orderBy(desc(orders.id));
   return (await (limit ? q.limit(limit) : q)).map(toOrder);
 }
 
 /** Statement that adds `delta` to the stock of a product, or of its option when `variantId` is set. */
-export const adjustStock = (db: Db, item: { id: number; variantId: number }, delta: number) =>
+export const adjustStock = (db: Conn, item: { id: number; variantId: number }, delta: number) =>
   item.variantId
     ? db.update(variants).set({ qty: sql`${variants.qty} + ${delta}` }).where(eq(variants.id, item.variantId))
     : db.update(products).set({ qty: sql`${products.qty} + ${delta}` }).where(eq(products.id, item.id));
 
 /** Current stock of a product, or of its option. null if it no longer exists. */
-export async function stockOf(db: Db, item: { id: number; variantId: number }): Promise<number | null> {
-  const row = item.variantId
-    ? await db.select({ qty: variants.qty }).from(variants).where(eq(variants.id, item.variantId)).get()
-    : await db.select({ qty: products.qty }).from(products).where(eq(products.id, item.id)).get();
+export async function stockOf(db: Conn, item: { id: number; variantId: number }): Promise<number | null> {
+  const [row] = item.variantId
+    ? await db.select({ qty: variants.qty }).from(variants).where(eq(variants.id, item.variantId)).limit(1)
+    : await db.select({ qty: products.qty }).from(products).where(eq(products.id, item.id)).limit(1);
   return row?.qty ?? null;
 }

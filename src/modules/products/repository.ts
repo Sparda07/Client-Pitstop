@@ -1,5 +1,5 @@
 import { asc, desc, eq } from "drizzle-orm";
-import { getDb, runBatch, type Db, type Statement } from "@/db/client";
+import { getDb, runBatch, type Db } from "@/db/client";
 import { products, variants, type ProductRow, type VariantRow } from "@/db/schema";
 import { dropPhotoIfUnused } from "@/modules/media/repository";
 import { optionPrice, parsePrice, variantLabel } from "./helpers";
@@ -58,16 +58,15 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
 async function syncVariants(db: Db, productId: number, list: VariantInput[]): Promise<void> {
   const existing = (await db.select({ id: variants.id }).from(variants).where(eq(variants.productId, productId))).map((r) => r.id);
   const keep = list.map((v) => v.id).filter(Boolean);
-  const ops: Statement[] = existing.filter((id) => !keep.includes(id)).map((id) => db.delete(variants).where(eq(variants.id, id)));
-  for (const v of list) {
-    const fields = { color: v.color, version: v.version, price: v.price, cost: v.cost, qty: v.qty, img: v.img };
-    ops.push(
-      v.id && existing.includes(v.id)
-        ? db.update(variants).set(fields).where(eq(variants.id, v.id))
-        : db.insert(variants).values({ ...fields, productId }),
-    );
-  }
-  await runBatch(db, ops);
+  await runBatch(db, (tx) => [
+    ...existing.filter((id) => !keep.includes(id)).map((id) => tx.delete(variants).where(eq(variants.id, id))),
+    ...list.map((v) => {
+      const fields = { color: v.color, version: v.version, price: v.price, cost: v.cost, qty: v.qty, img: v.img };
+      return v.id && existing.includes(v.id)
+        ? tx.update(variants).set(fields).where(eq(variants.id, v.id))
+        : tx.insert(variants).values({ ...fields, productId });
+    }),
+  ]);
 }
 
 export async function createProduct(input: ProductInput, options: VariantInput[]): Promise<number> {
@@ -80,7 +79,7 @@ export async function createProduct(input: ProductInput, options: VariantInput[]
 /** `options` undefined = leave the product's options as they are. */
 export async function updateProduct(id: number, input: ProductInput, options?: VariantInput[]): Promise<void> {
   const db = await getDb();
-  const old = await db.select({ img: products.img }).from(products).where(eq(products.id, id)).get();
+  const [old] = await db.select({ img: products.img }).from(products).where(eq(products.id, id)).limit(1);
   await db.update(products).set(input).where(eq(products.id, id));
   if (options) await syncVariants(db, id, options);
   if (old?.img && old.img !== input.img) await dropPhotoIfUnused(old.img, id).catch(() => {});
@@ -88,7 +87,7 @@ export async function updateProduct(id: number, input: ProductInput, options?: V
 
 export async function deleteProduct(id: number): Promise<void> {
   const db = await getDb();
-  const old = await db.select({ img: products.img }).from(products).where(eq(products.id, id)).get();
-  await runBatch(db, [db.delete(variants).where(eq(variants.productId, id)), db.delete(products).where(eq(products.id, id))]);
+  const [old] = await db.select({ img: products.img }).from(products).where(eq(products.id, id)).limit(1);
+  await runBatch(db, (tx) => [tx.delete(variants).where(eq(variants.productId, id)), tx.delete(products).where(eq(products.id, id))]);
   if (old?.img) await dropPhotoIfUnused(old.img, id).catch(() => {});
 }

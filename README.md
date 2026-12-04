@@ -1,7 +1,7 @@
 # PitStop 1216 – website + stock manager
 
 Public site at `/`, team admin at `/admin`. Built with Next.js, TypeScript and Tailwind CSS.
-Data lives in Cloudflare D1, product photos in R2.
+Data lives in PostgreSQL on Supabase, product photos in Cloudflare R2. The site runs on Cloudflare Workers.
 
 ## Where to change things
 
@@ -35,7 +35,7 @@ src/
     suppliers/    Suppliers
   components/     Shared UI: site/ (header, footer, buttons…) and admin/ (panel, table, buttons…)
   config/         site.ts – shop details and content
-  db/             schema.ts (tables) and client.ts (connection)
+  db/             schema.ts (tables) and client.ts (connection to Postgres)
   lib/            Small helpers: formatting, input cleaning, dates, HTTP
   styles/         globals.css – Tailwind and the brand colours
   types/          Cloudflare bindings
@@ -43,18 +43,43 @@ tests/
   unit/           Fast tests for the rules (npm test)
   smoke/          API tests against a running server (npm run test:smoke)
   fixtures/       Demo data for screenshots (npm run db:seed)
+drizzle/          SQL migrations made from src/db/schema.ts (npm run db:generate)
 scripts/          Screenshot + compare tools (npm run verify:ui)
+  db/             Database scripts: migrate, seed, one-time copy from the old D1 database
 ```
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Run locally at http://localhost:3000 (admin login comes from `.dev.vars`, e.g. `USERS=admin:admin123`) |
+| `npm run db:local` | Start a local Postgres (PGlite, no Docker needed) on port 54322. Leave it running |
+| `npm run dev` | Run locally at http://localhost:3000 (settings come from `.dev.vars`, see below) |
 | `npm test` | Unit tests |
 | `npm run test:smoke` | API tests (needs `npm run dev` running; changes the local database) |
+| `npm run db:migrate` | Create/update the tables in the database `DATABASE_URL` points to |
+| `npm run db:seed` | Load the demo data (local database only; wipes it first) |
+| `npm run db:generate` | After changing `src/db/schema.ts`: write the new migration into `drizzle/` |
+| `npm run db:copy-d1` | One-time copy of the old Cloudflare D1 data into Postgres (see the top of `scripts/db/copy-from-d1.ts`) |
 | `npm run typecheck` | TypeScript check |
 | `npm run verify:ui` | Loads demo data, takes screenshots and compares them with `.baseline/` |
 | `npm run deploy` | Build and deploy to Cloudflare |
 
-First local run: `npx wrangler d1 execute pitstop --local --file=schema.sql` creates the tables.
+## Local setup
+
+`.dev.vars` (not in git) holds the local settings:
+
+```
+USERS=admin:admin123
+DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres
+```
+
+First run: `npm run db:local` in one terminal, then `npm run db:migrate` and `npm run db:seed`, then `npm run dev`.
+Stop the local database with Ctrl+C. If it ever refuses to start, delete the `.pglite` folder and repeat the first-run steps.
+
+## Production (Supabase)
+
+- `DATABASE_URL` is the Supabase **transaction pooler** URL (Supabase dashboard > Connect > Transaction pooler, port 6543)
+  with `?sslmode=require` at the end. Save it once with `npx wrangler secret put DATABASE_URL`.
+- Run `npm run db:migrate` with that URL (`DATABASE_URL=... npm run db:migrate`) after adding a migration, before deploying.
+- Row Level Security is on for every table with no policies, so the Supabase Data API cannot read anything.
+  The site connects as the database owner and is not affected.
