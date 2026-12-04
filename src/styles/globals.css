@@ -7,17 +7,17 @@
 
 /* ===== Brand settings: change colours, fonts and the hero picture here ===== */
 @theme {
-  --color-brand: #fdbe0a;     /* main yellow */
-  --color-danger: #e8262b;     /* red: out of stock, errors */
-  --color-warn: #ff9d2e;     /* orange: low stock */
-  --color-success: #3ecf8e;     /* green: in stock, profit */
+  --color-brand: #fdbe0a;   /* main yellow */
+  --color-danger: #e8262b;  /* red: out of stock, errors */
+  --color-warn: #ff9d2e;    /* orange: low stock */
+  --color-success: #3ecf8e; /* green: in stock, profit */
   --color-page: #000;       /* page background */
-  --color-panel: #141414;     /* panel */
-  --color-raised: #1e1e1e;    /* raised panel */
-  --color-line: #2a2a2a;  /* borders */
+  --color-panel: #141414;   /* panel */
+  --color-raised: #1e1e1e;  /* raised panel, inputs */
+  --color-line: #2a2a2a;    /* borders */
   --color-ink: #f4f4f4;     /* text */
-  --color-muted: #9a9a9a;     /* muted text */
-  --color-soft: #cfcfcf;  /* soft body text */
+  --color-muted: #9a9a9a;   /* muted text */
+  --color-soft: #cfcfcf;    /* soft body text */
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-bn: var(--font-hind), var(--font-inter), system-ui, sans-serif; /* Bangla text */
