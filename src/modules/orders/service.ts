@@ -1,0 +1,102 @@
+// Order rules: what can be ordered, what it costs, and how stock moves when the status changes.
+import { and, eq, inArray, ne } from "drizzle-orm";
+import { getDb, runBatch } from "@/db/client";
+import { orders, products, variants } from "@/db/schema";
+import { HttpError } from "@/lib/http";
+import { optionPrice, variantLabel } from "@/modules/products/helpers";
+import { getSettings } from "@/modules/settings/repository";
+import { adjustStock, stockOf } from "./repository";
+import { TAKES_STOCK, isOrderStatus } from "./status";
+import type { OrderItem } from "./types";
+import { parseOrderInput } from "./validation";
+
+const bad = (message: string) => new HttpError(400, message);
+
+/**
+ * Places an order from the public checkout.
+ * Prices, stock and delivery are always read from the database, never trusted from the browser.
+ */
+export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo: string; delivery: number; total: number }> {
+  if (b.website) return { orderNo: "PS-1000", delivery: 0, total: 0 }; // hidden bot trap: look successful, save nothing
+
+  const input = parseOrderInput(b);
+  const { name, phone, area, district, address, note, pay, trx, lines } = input;
+  if (!name || !district || !address || !pay) throw bad("Please fill in all required fields");
+  if (!phone) throw bad("Enter a valid mobile number like 01XXXXXXXXX");
+  if (!lines.length) throw bad("Your cart is empty");
+
+  const s = await getSettings();
+  if ((pay === "cod" && !s.cod) || (pay === "bkash" && !s.bkash) || (pay === "nagad" && !s.nagad)) throw bad("That payment method is not available");
+  if (pay !== "cod" && !/^[A-Z0-9]{6,20}$/.test(trx)) throw bad("Enter the Transaction ID (TrxID) from your payment");
+
+  const db = await getDb();
+  if (pay !== "cod") {
+    const used = await db.select({ id: orders.id }).from(orders).where(and(eq(orders.trx, trx), ne(orders.status, "cancelled"))).limit(1).get();
+    if (used) throw bad("This Transaction ID was already used");
+  }
+
+  const ids = [...new Set(lines.map((l) => l.id))];
+  const [rows, optionRows] = await Promise.all([
+    db.select().from(products).where(inArray(products.id, ids)),
+    db.select().from(variants).where(inArray(variants.productId, ids)),
+  ]);
+
+  const items: OrderItem[] = [];
+  let subtotal = 0;
+  for (const { id, vid, q } of lines) {
+    const p = rows.find((r) => r.id === id);
+    if (!p) throw bad("An item in your cart is no longer available");
+    const options = optionRows.filter((v) => v.productId === id);
+    let price = Number(p.price), have = p.qty, cost = p.cost || 0, variant = "", variantId = 0;
+    if (options.length) {
+      const v = options.find((x) => x.id === vid);
+      if (!v) throw bad(`Please choose an option for "${p.name}"`);
+      price = optionPrice(v.price) ?? price;
+      have = v.qty; cost = v.cost ?? cost; variant = variantLabel(v); variantId = v.id;
+    }
+    const label = p.name + (variant ? " (" + variant + ")" : "");
+    if (!(price > 0)) throw bad(`"${label}" cannot be ordered online`);
+    if (have <= 0) throw bad(`"${label}" is out of stock`);
+    if (have < q) throw bad(`Only ${have} left of "${label}"`);
+    items.push({ id, variantId, name: p.name, variant, price, cost, qty: q });
+    subtotal += price * q;
+  }
+  const delivery = area === "dhaka" ? s.deliveryDhaka : s.deliveryOutside;
+  const total = subtotal + delivery;
+
+  const [{ id }] = await db
+    .insert(orders)
+    .values({ orderNo: "", name, phone, area, district, address, note, items, delivery, total, pay, trx: pay === "cod" ? "" : trx, status: "pending" })
+    .returning({ id: orders.id });
+  const orderNo = "PS-" + (1000 + id);
+  await db.update(orders).set({ orderNo }).where(eq(orders.id, id));
+  return { orderNo, delivery, total };
+}
+
+/**
+ * Admin changes an order's status. Moving INTO confirmed/shipped/delivered takes the items out of stock;
+ * moving back OUT (e.g. cancelled) puts them back.
+ */
+export async function changeOrderStatus(id: number, status: unknown): Promise<void> {
+  if (!isOrderStatus(status)) throw bad("Unknown status");
+  const db = await getDb();
+  const o = await db.select({ status: orders.status, items: orders.items }).from(orders).where(eq(orders.id, id)).get();
+  if (!o) throw new HttpError(404, "Order not found");
+
+  const items = o.items ?? [];
+  const was = TAKES_STOCK.has(o.status), will = TAKES_STOCK.has(status);
+  const ops = [];
+  if (!was && will) {
+    for (const i of items) {
+      const have = await stockOf(db, i);
+      if (have != null && have < i.qty) {
+        throw new HttpError(409, `Not enough stock for ${i.name}${i.variant ? " (" + i.variant + ")" : ""} (${have} left)`);
+      }
+    }
+    for (const i of items) ops.push(adjustStock(db, i, -i.qty));
+  } else if (was && !will) {
+    for (const i of items) ops.push(adjustStock(db, i, i.qty));
+  }
+  ops.push(db.update(orders).set({ status }).where(eq(orders.id, id)));
+  await runBatch(db, ops);
+}

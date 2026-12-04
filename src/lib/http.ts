@@ -18,3 +18,20 @@ export async function readJson<T = Record<string, unknown>>(req: Request): Promi
 
 /** Route params in Next.js 15 are a promise. */
 export type IdParams = { params: Promise<{ id: string }> };
+
+/** Throw from a module to answer with `{ error }` and this status. */
+export class HttpError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+/** Runs a route body; an HttpError becomes a JSON error response. */
+export async function handle(run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run();
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.message }, e.status);
+    throw e;
+  }
+}

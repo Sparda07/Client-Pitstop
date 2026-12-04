@@ -1,5 +1,5 @@
 import { SITE, SERVICES, GALLERY, TRUST, FALLBACK_PRODUCTS, taka, tel, wa } from "@/lib/site";
-import { listProducts } from "@/lib/db";
+import { listProducts } from "@/modules/products/repository";
 import SiteHeader from "@/components/SiteHeader";
 import HeroBar from "@/components/HeroBar";
 import BookForm from "@/components/BookForm";
