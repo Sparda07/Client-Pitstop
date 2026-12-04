@@ -12,7 +12,8 @@
     "shots": "tsx scripts/screenshots.ts",
     "db:seed": "wrangler d1 execute pitstop --local --file=tests/fixtures/seed.sql",
     "shots:compare": "tsx scripts/compare-shots.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:ui": "npm run db:seed && npm run shots -- .shots/latest && npm run shots:compare -- .baseline .shots/latest"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.0.0",

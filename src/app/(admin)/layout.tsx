@@ -1,12 +1,14 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./admin.css";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Stock manager – PitStop 1216",
   robots: { index: false, follow: false },
   icons: { icon: "/images/favicon.png" },
 };
 
-export default function AdminRootLayout({ children }) {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>

@@ -1,14 +1,16 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
-import { SITE } from "@/lib/site";
+import { SITE } from "@/config/site";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: `${SITE.name} – ${SITE.tagline}`,
   description: "Motorcycle service, repair, upgrades, accessories and detailing in Mirpur, Dhaka.",
   icons: { icon: "/images/favicon.png", apple: "/images/favicon.png" },
   openGraph: { title: SITE.name, description: SITE.tagline, images: ["/images/hero.jpg"], type: "website" },
 };
 
-export default function RootLayout({ children }) {
+export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
