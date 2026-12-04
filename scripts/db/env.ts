@@ -1,14 +1,15 @@
-// DATABASE_URL for the db:* scripts: taken from the environment, or else from .dev.vars.
+// DATABASE_URL for the db:* scripts: taken from the environment, or else from .env (or the older .dev.vars).
 import { existsSync, readFileSync } from "node:fs";
 import postgres from "postgres";
 
 export function databaseUrl(): string {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  if (existsSync(".dev.vars")) {
-    const m = /^DATABASE_URL\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(".dev.vars", "utf8"));
+  for (const file of [".env", ".dev.vars"]) {
+    if (!existsSync(file)) continue;
+    const m = /^DATABASE_URL\s*=\s*"?([^"\r\n]+)"?/m.exec(readFileSync(file, "utf8"));
     if (m) return m[1];
   }
-  throw new Error("DATABASE_URL is not set. Put it in .dev.vars or pass it as an environment variable.");
+  throw new Error("DATABASE_URL is not set. Put it in .env or pass it as an environment variable.");
 }
 
 /** True for the local PGlite database (npm run db:local), false for Supabase. */

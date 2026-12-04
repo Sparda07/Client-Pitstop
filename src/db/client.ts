@@ -27,7 +27,7 @@ export async function getDb(): Promise<Db> {
   const ctx = await getContext();
   let db = pools.get(ctx);
   if (!db) {
-    if (!ctx.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (.dev.vars locally, `wrangler secret put` in production)");
+    if (!ctx.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (.env locally, `wrangler secret put` in production)");
     db = connect(ctx.env.DATABASE_URL);
     pools.set(ctx, db);
   }

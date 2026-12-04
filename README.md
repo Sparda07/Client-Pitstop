@@ -53,7 +53,7 @@ scripts/          Screenshot + compare tools (npm run verify:ui)
 | Command | What it does |
 |---|---|
 | `npm run db:local` | Start a local Postgres (PGlite, no Docker needed) on port 54322. Leave it running |
-| `npm run dev` | Run locally at http://localhost:3000 (settings come from `.dev.vars`, see below) |
+| `npm run dev` | Run locally at http://localhost:3000 (settings come from `.env`, see below) |
 | `npm test` | Unit tests |
 | `npm run test:smoke` | API tests (needs `npm run dev` running; changes the local database) |
 | `npm run db:migrate` | Create/update the tables in the database `DATABASE_URL` points to |
@@ -66,14 +66,16 @@ scripts/          Screenshot + compare tools (npm run verify:ui)
 
 ## Local setup
 
-`.dev.vars` (not in git) holds the local settings:
+`.env` (not in git) holds the local settings. It already points at Supabase; only the password has to be filled in:
 
 ```
 USERS=admin:admin123
-DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres
+DATABASE_URL=postgresql://postgres.xgvwydspvoficrhvidst:YOUR-PASSWORD@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require
 ```
 
-First run: `npm run db:local` in one terminal, then `npm run db:migrate` and `npm run db:seed`, then `npm run dev`.
+To work on the local test database instead, swap in the commented `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres` line.
+
+Local test database, first run: `npm run db:local` in one terminal, then `npm run db:migrate` and `npm run db:seed`, then `npm run dev`.
 Stop the local database with Ctrl+C. If it ever refuses to start, delete the `.pglite` folder and repeat the first-run steps.
 
 ## Production (Supabase)
