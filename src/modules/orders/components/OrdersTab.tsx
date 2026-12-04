@@ -1,0 +1,65 @@
+"use client";
+
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { barChip, empty, toolbar, toolbarSearch } from "@/components/admin/styles";
+import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { STATUS_LABEL } from "../status";
+import type { Order, OrderStatus } from "../types";
+import { OrderCard } from "./OrderCard";
+
+interface Props {
+  orders: Order[];
+  setOrders: Dispatch<SetStateAction<Order[]>>;
+  toast: Toast;
+  reloadProducts: () => void;
+}
+
+/** All orders with search, status filter and status changes. */
+export function OrdersTab({ orders, setOrders, toast, reloadProducts }: Props) {
+  const [filter, setFilter] = useState("all");
+  const [term, setTerm] = useState("");
+  const count = (k: string) => orders.filter((o) => o.status === k).length;
+  const chips: [string, string, number][] = [["all", "All", orders.length], ...Object.entries(STATUS_LABEL).map(([k, v]): [string, string, number] => [k, v, count(k)])];
+  const list = orders.filter((o) => (filter === "all" || o.status === filter) && (o.orderNo + " " + o.name + " " + o.phone).toLowerCase().includes(term));
+
+  async function change(o: Order, status: OrderStatus) {
+    if (status === "cancelled" && !confirm("Cancel order " + o.orderNo + "?")) return;
+    try {
+      await api("/orders/" + o.id, { method: "PUT", body: { status } });
+      setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status } : x)));
+      toast(o.orderNo + " is now " + STATUS_LABEL[status]);
+      reloadProducts(); // stock numbers changed
+    } catch (e) {
+      toast(errorText(e), true);
+    }
+  }
+
+  return (
+    <section>
+      <div className={toolbar}>
+        <input
+          id="oSearch"
+          type="search"
+          placeholder="Search order no, name or phone…"
+          aria-label="Search orders"
+          className={toolbarSearch}
+          onChange={(e) => setTerm(e.target.value.trim().toLowerCase())}
+        />
+        <div id="oChips">
+          {chips.map(([k, v, c]) => (
+            <button key={k} className={barChip} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+              {v} <small>{c}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div id="oList">
+        {list.length ? (
+          list.map((o) => <OrderCard key={o.id} o={o} onStatus={change} />)
+        ) : (
+          <p className={empty}>{orders.length ? "No orders match." : "No orders yet. They will appear here."}</p>
+        )}
+      </div>
+    </section>
+  );
+}

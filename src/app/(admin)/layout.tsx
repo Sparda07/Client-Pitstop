@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "./admin.css";
+import "@/styles/globals.css";
+import { inter } from "@/components/site/fonts";
 
 export const metadata: Metadata = {
   title: "Stock manager – PitStop 1216",
@@ -10,11 +11,8 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet" />
-      </head>
-      <body>{children}</body>
+    <html lang="en" className={inter.variable}>
+      <body className="admin min-h-screen bg-page font-sans text-[.95rem] leading-[1.5] font-normal text-ink">{children}</body>
     </html>
   );
 }
