@@ -1,15 +1,125 @@
-@import "tailwindcss";
+/* Tailwind without its "preflight" reset: the original design relies on browser defaults
+   (button line-height, default link colours in the admin, list padding…), so we keep the
+   original tiny reset below instead. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* ===== Brand settings: change colours, fonts and the hero picture here ===== */
 @theme {
-  --color-y: #fdbe0a;     /* main yellow */
-  --color-r: #e8262b;     /* red, for "out of stock" and errors */
-  --color-o: #ff9d2e;     /* orange, low stock */
-  --color-g: #3ecf8e;     /* green, in stock / profit */
-  --color-bg: #000;       /* page background */
-  --color-p: #141414;     /* panel */
-  --color-p2: #1e1e1e;    /* raised panel */
+  --color-brand: #fdbe0a;     /* main yellow */
+  --color-danger: #e8262b;     /* red: out of stock, errors */
+  --color-warn: #ff9d2e;     /* orange: low stock */
+  --color-success: #3ecf8e;     /* green: in stock, profit */
+  --color-page: #000;       /* page background */
+  --color-panel: #141414;     /* panel */
+  --color-raised: #1e1e1e;    /* raised panel */
   --color-line: #2a2a2a;  /* borders */
-  --color-t: #f4f4f4;     /* text */
-  --color-m: #9a9a9a;     /* muted text */
+  --color-ink: #f4f4f4;     /* text */
+  --color-muted: #9a9a9a;     /* muted text */
+  --color-soft: #cfcfcf;  /* soft body text */
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-bn: var(--font-hind), var(--font-inter), system-ui, sans-serif; /* Bangla text */
+}
+
+:root {
+  --hero-img: url("/images/hero.jpg"); /* hero photo: replace the file or change this path */
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  /* ----- Public site: element defaults ----- */
+  .site a {
+    color: inherit;
+  }
+  .site :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .site :is(h1, h2, h3, h4) {
+    font-weight: 200;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .site :is(b, th, label) {
+    font-weight: 500;
+  }
+  .site label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .site :is(input, select, textarea) {
+    background: var(--color-raised);
+    color: var(--color-ink);
+    border: 1px solid var(--color-line);
+    padding: 0.7rem;
+    font: 300 1rem var(--font-sans);
+    border-radius: 2px;
+    width: 100%;
+  }
+
+  /* ----- Admin: element defaults ----- */
+  .admin [hidden] {
+    display: none !important;
+  }
+  .admin :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .admin :is(input, textarea, button) {
+    font: inherit;
+    color: inherit;
+  }
+  .admin label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .admin :is(input, textarea) {
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    padding: 0.65rem 0.8rem;
+    border-radius: 6px;
+    width: 100%;
+    color: var(--color-ink);
+    transition: border-color 0.15s;
+  }
+  .admin :is(input, textarea):focus {
+    border-color: var(--color-brand);
+    outline: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .admin * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* Animations used with animate-[name_…] */
+@keyframes bump {
+  50% { transform: scale(1.18); }
+}
+@keyframes shake {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes sh {
+  to { background-position: -200% 0; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes slidein {
+  from { transform: translateX(30px); opacity: 0; }
 }

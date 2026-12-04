@@ -1,5 +1,5 @@
 // Opens a clean A4 page in a new window and prints it (works for "Save as PDF" too).
-import { SITE } from "@/lib/site";
+import { SITE } from "@/config/site";
 
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const tk = (n) => "৳" + Number(n || 0).toLocaleString("en-IN");

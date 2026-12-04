@@ -1,0 +1,79 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { btn, formMsg } from "@/components/site/styles";
+import { SITE } from "@/config/site";
+import { sendForm } from "../formsubmit";
+
+/** Fields in this form sit on the grey section, so inputs and selects get a black background. */
+const dark = "bg-page";
+
+/** "Book a service" form: emailed to the shop. */
+export function BookForm({ services }: { services: string[] }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setBusy(true);
+    setMessage("");
+    try {
+      await sendForm(form);
+      form.reset();
+      setMessage("Thanks! Your booking request was sent. We’ll contact you to confirm.");
+    } catch {
+      setMessage(`Could not send your request. Please call ${SITE.phone1} to book.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="m-auto grid max-w-[520px] gap-4" onSubmit={submit}>
+      <input type="hidden" name="_subject" value="New service booking from PitStop 1216 website" />
+      <input type="hidden" name="_captcha" value="false" />
+      {/* Spam honeypot: leave this field empty */}
+      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
+      <label>
+        Your name
+        <input name="name" autoComplete="name" required className={dark} />
+      </label>
+      <label>
+        Phone number
+        <input name="phone" type="tel" autoComplete="tel" required className={dark} />
+      </label>
+      <label>
+        Bike make &amp; model
+        <input name="bike" placeholder="e.g. Yamaha R15" required className={dark} />
+      </label>
+      <label>
+        Service
+        <select name="service" required defaultValue="" className={dark}>
+          <option value="" disabled>
+            Choose a service
+          </option>
+          {services.map((service) => (
+            <option key={service} value={service}>
+              {service}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Preferred date
+        <input type="date" name="date" className={dark} />
+      </label>
+      <label>
+        Additional details (optional)
+        <textarea name="details" rows={3} />
+      </label>
+      <button className={`${btn} justify-self-start`} type="submit" disabled={busy}>
+        {busy ? "Sending…" : "Send booking request"}
+      </button>
+      <p id="formMsg" role="status" aria-live="polite" className={formMsg}>
+        {message}
+      </p>
+    </form>
+  );
+}
