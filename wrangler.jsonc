@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pitstop-1216",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pitstop-1216" }],
+
+  // >>> FILL IN: your D1 database (Cloudflare dashboard > D1 > your database)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pitstop", "database_id": "04564afa-e4f3-48c1-b6d3-c589745fced4" }
+  ],
+  // >>> FILL IN: your R2 bucket name. The binding must NOT be called IMAGES (reserved by OpenNext).
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "pitstop-images" }
+  ]
+}
