@@ -9,24 +9,23 @@ import type { Overview } from "./types";
 export async function buildOverview(range: string): Promise<Overview> {
   const { fromUtc, fromDate } = rangeBounds(range);
   const db = await getDb();
-  const [orderRows, productRows, variantRows, purchaseRows] = await Promise.all([
-    db.select().from(orders).where(fromUtc ? gte(orders.createdAt, fromUtc) : undefined).orderBy(asc(orders.id)),
-    db.select({ id: products.id, cost: products.cost, qty: products.qty }).from(products),
-    db.select({ id: variants.id, productId: variants.productId, cost: variants.cost, qty: variants.qty }).from(variants),
-    db
-      .select({
-        id: purchases.supplierId,
-        name: sql<string>`coalesce(${suppliers.name}, '(deleted)')`,
-        purchases: count(),
-        total: sql<number>`sum(${purchases.total})`.mapWith(Number),
-        paid: sql<number>`sum(${purchases.paid})`.mapWith(Number),
-      })
-      .from(purchases)
-      .leftJoin(suppliers, eq(suppliers.id, purchases.supplierId))
-      .where(fromDate ? gte(purchases.date, fromDate) : undefined)
-      .groupBy(purchases.supplierId, suppliers.name)
-      .orderBy(desc(sql`sum(${purchases.total})`)),
-  ]);
+  // One after another: parallel queries on one connection hang the Supabase pooler.
+  const orderRows = await db.select().from(orders).where(fromUtc ? gte(orders.createdAt, fromUtc) : undefined).orderBy(asc(orders.id));
+  const productRows = await db.select({ id: products.id, cost: products.cost, qty: products.qty }).from(products);
+  const variantRows = await db.select({ id: variants.id, productId: variants.productId, cost: variants.cost, qty: variants.qty }).from(variants);
+  const purchaseRows = await db
+    .select({
+      id: purchases.supplierId,
+      name: sql<string>`coalesce(${suppliers.name}, '(deleted)')`,
+      purchases: count(),
+      total: sql<number>`sum(${purchases.total})`.mapWith(Number),
+      paid: sql<number>`sum(${purchases.paid})`.mapWith(Number),
+    })
+    .from(purchases)
+    .leftJoin(suppliers, eq(suppliers.id, purchases.supplierId))
+    .where(fromDate ? gte(purchases.date, fromDate) : undefined)
+    .groupBy(purchases.supplierId, suppliers.name)
+    .orderBy(desc(sql`sum(${purchases.total})`));
   return computeOverview({
     range,
     orders: orderRows.map((o) => ({ status: o.status, items: o.items ?? [], created_at: o.createdAt, delivery: o.delivery })),

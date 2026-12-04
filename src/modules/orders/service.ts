@@ -36,10 +36,9 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
   }
 
   const ids = [...new Set(lines.map((l) => l.id))];
-  const [rows, optionRows] = await Promise.all([
-    db.select().from(products).where(inArray(products.id, ids)),
-    db.select().from(variants).where(inArray(variants.productId, ids)),
-  ]);
+  // One after another: parallel queries on one connection hang the Supabase pooler.
+  const rows = await db.select().from(products).where(inArray(products.id, ids));
+  const optionRows = await db.select().from(variants).where(inArray(variants.productId, ids));
 
   const items: OrderItem[] = [];
   let subtotal = 0;

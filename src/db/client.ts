@@ -2,14 +2,17 @@
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { drizzle, type PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import { getContext } from "@/lib/cloudflare";
+import { getContext, pickSecret } from "@/lib/cloudflare";
+import { poolSize } from "./pool";
 import * as schema from "./schema";
 
 function connect(url: string) {
   // prepare: false — the transaction pooler (port 6543) does not keep prepared statements.
   // fetch_types: false — skips an extra type lookup on every new connection; no custom types are used.
-  // max: 1 — one connection per request; parallel queries are pipelined on it (one TLS handshake instead of several).
-  return drizzle(postgres(url, { prepare: false, fetch_types: false, max: 1, idle_timeout: 20 }), { schema });
+  // max: 1 per request in production (one TLS handshake), a small pool in `next dev` — see pool.ts.
+  // Await queries one after another, never in parallel:
+  //   the Supabase transaction pooler hangs on pipelined queries (tests/unit/no-parallel-queries.test.ts guards this).
+  return drizzle(postgres(url, { prepare: false, fetch_types: false, max: poolSize(url), idle_timeout: 20 }), { schema });
 }
 
 export type Db = ReturnType<typeof connect>;
@@ -27,8 +30,9 @@ export async function getDb(): Promise<Db> {
   const ctx = await getContext();
   let db = pools.get(ctx);
   if (!db) {
-    if (!ctx.env.DATABASE_URL) throw new Error("DATABASE_URL is not set (.env locally, `wrangler secret put` in production)");
-    db = connect(ctx.env.DATABASE_URL);
+    const url = pickSecret(ctx.env, "DATABASE_URL");
+    if (!url) throw new Error("DATABASE_URL is not set (.env locally, `wrangler secret put` in production)");
+    db = connect(url);
     pools.set(ctx, db);
   }
   return db;

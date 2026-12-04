@@ -8,10 +8,9 @@ import type { ProductInput, VariantInput } from "./validation";
 
 async function loadAll(): Promise<{ rows: ProductRow[]; byProduct: Map<number, VariantRow[]> }> {
   const db = await getDb();
-  const [rows, vs] = await Promise.all([
-    db.select().from(products).orderBy(desc(products.id)),
-    db.select().from(variants).orderBy(asc(variants.id)),
-  ]);
+  // One after another: parallel queries on one connection hang the Supabase pooler.
+  const rows = await db.select().from(products).orderBy(desc(products.id));
+  const vs = await db.select().from(variants).orderBy(asc(variants.id));
   const byProduct = new Map<number, VariantRow[]>();
   for (const v of vs) {
     if (!byProduct.has(v.productId)) byProduct.set(v.productId, []);

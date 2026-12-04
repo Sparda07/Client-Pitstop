@@ -1,13 +1,13 @@
 // Protects admin-only API routes.
 import type { NextRequest } from "next/server";
-import { getEnv } from "@/lib/cloudflare";
+import { getSecret } from "@/lib/cloudflare";
 import { json } from "@/lib/http";
 import { SESSION_COOKIE, verifyToken } from "./session";
 
 /** Logged-in admin name from the session cookie, or null. */
 export async function currentUser(req: NextRequest): Promise<string | null> {
   const token = req.cookies.get(SESSION_COOKIE)?.value || "";
-  return verifyToken(token, (await getEnv()).USERS);
+  return verifyToken(token, await getSecret("USERS"));
 }
 
 export type Guard = { user: string; error?: undefined } | { user?: undefined; error: Response };
