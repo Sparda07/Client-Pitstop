@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* ===== Brand settings: change colours, fonts and the hero picture here ===== */
+@theme {
+  --color-y: #fdbe0a;     /* main yellow */
+  --color-r: #e8262b;     /* red, for "out of stock" and errors */
+  --color-o: #ff9d2e;     /* orange, low stock */
+  --color-g: #3ecf8e;     /* green, in stock / profit */
+  --color-bg: #000;       /* page background */
+  --color-p: #141414;     /* panel */
+  --color-p2: #1e1e1e;    /* raised panel */
+  --color-line: #2a2a2a;  /* borders */
+  --color-t: #f4f4f4;     /* text */
+  --color-m: #9a9a9a;     /* muted text */
+}

@@ -11,25 +11,37 @@
     "test:smoke": "vitest run --config vitest.smoke.config.mts",
     "shots": "tsx scripts/screenshots.ts",
     "db:seed": "wrangler d1 execute pitstop --local --file=tests/fixtures/seed.sql",
-    "shots:compare": "tsx scripts/compare-shots.ts"
+    "shots:compare": "tsx scripts/compare-shots.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.0.0",
+    "drizzle-orm": "^0.45.4",
     "next": "^15.5.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
     "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
+    "typescript": "~5.9",
     "vitest": "^5.1.2",
     "wrangler": "^4.0.0"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true,
-    "workerd@1.20261201.1": true
+    "workerd@1.20261201.1": true,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   }
 }
