@@ -1,0 +1,28 @@
+import { describe, expect, test } from "vitest";
+import { clean, imgOk, money, normPhone } from "@/lib/sanitize";
+
+describe("sanitize", () => {
+  test("normPhone accepts +880 and local forms", () => {
+    expect(normPhone("+8801711111111")).toBe("01711111111");
+    expect(normPhone("017-1111-1111")).toBe("01711111111");
+  });
+  test("normPhone rejects invalid operators", () => {
+    expect(normPhone("01211111111")).toBe("");
+    expect(normPhone("")).toBe("");
+  });
+  test("clean trims and cuts", () => {
+    expect(clean("  abcdef ", 3)).toBe("abc");
+    expect(clean(null, 5)).toBe("");
+  });
+  test("money rounds and floors at 0", () => {
+    expect(money("12.6")).toBe(13);
+    expect(money(-4)).toBe(0);
+    expect(money("x")).toBe(0);
+  });
+  test("imgOk allows only /img/ keys and https", () => {
+    expect(imgOk("/img/abc-1.jpg")).toBe("/img/abc-1.jpg");
+    expect(imgOk("https://x.test/a.png")).toBe("https://x.test/a.png");
+    expect(imgOk("javascript:alert(1)")).toBe("");
+    expect(imgOk("/images/a.jpg")).toBe("");
+  });
+});
