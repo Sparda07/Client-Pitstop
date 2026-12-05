@@ -32,10 +32,12 @@ describe("sanitize", () => {
     expect(money(1e12)).toBe(2147483647);
     expect(count("1e12")).toBe(2147483647);
   });
-  test("imgOk allows only /img/ keys and https", () => {
+  test("imgOk allows uploaded /img/ photos, the site's own /images/ files and https", () => {
     expect(imgOk("/img/abc-1.jpg")).toBe("/img/abc-1.jpg");
     expect(imgOk("https://x.test/a.png")).toBe("https://x.test/a.png");
     expect(imgOk("javascript:alert(1)")).toBe("");
-    expect(imgOk("/images/a.jpg")).toBe("");
+    expect(imgOk("/images/products/helmet.svg")).toBe("/images/products/helmet.svg");
+    expect(imgOk("/images/../.env")).toBe("");
+    expect(imgOk("/imagesx/a.jpg")).toBe("");
   });
 });

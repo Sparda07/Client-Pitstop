@@ -18,8 +18,9 @@ export const toId = (v: unknown): number => {
   return Number.isInteger(n) && n > 0 && n <= MAX_INT ? n : 0;
 };
 
-/** Only our own /img/<key> photos or https links are allowed as image URLs. */
-export const imgOk = (s: string): string => (/^(\/img\/[\w.-]+|https:\/\/.+)$/.test(s) ? s : "");
+/** Allowed image URLs: uploaded photos (/img/<key>), the site's own files (/images/…) or https links. */
+export const imgOk = (s: string): string =>
+  /^(\/img\/[\w.-]+|\/images\/[\w./-]+|https:\/\/.+)$/.test(s) && !s.includes("..") ? s : "";
 
 /** Bangladesh mobile number as 01XXXXXXXXX (accepts +880 / 880 prefix). "" if invalid. */
 export function normPhone(v: unknown): string {

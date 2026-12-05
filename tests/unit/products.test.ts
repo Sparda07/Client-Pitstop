@@ -4,7 +4,7 @@ import { parsePrice, variantLabel } from "@/modules/products/helpers";
 
 describe("product input", () => {
   test("cleans and limits fields", () => {
-    expect(parseProductInput({ name: " Helmet ", category: "Helmets", price: 6500, qty: "3.7", img: "/images/x.jpg", desc: "d", cost: "10.4" })).toEqual({
+    expect(parseProductInput({ name: " Helmet ", category: "Helmets", price: 6500, qty: "3.7", img: "javascript:x", desc: "d", cost: "10.4" })).toEqual({
       name: "Helmet", category: "Helmets", price: "6500", qty: 3, img: "", description: "d", cost: 10, featured: false,
     });
   });

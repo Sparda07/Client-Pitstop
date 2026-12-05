@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#080808"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fdbe0a" stop-opacity=".32"/><stop offset="1" stop-color="#fdbe0a" stop-opacity="0"/></radialGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".55" stop-color="#242424"/><stop offset="1" stop-color="#121212"/></linearGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#e0a400"/></linearGradient>
+<linearGradient id="hl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<g stroke="#fff" stroke-opacity=".05"><path d="M0 0V600"/><path d="M50 0V600"/><path d="M100 0V600"/><path d="M150 0V600"/><path d="M200 0V600"/><path d="M250 0V600"/><path d="M300 0V600"/><path d="M350 0V600"/><path d="M400 0V600"/><path d="M450 0V600"/><path d="M500 0V600"/><path d="M550 0V600"/><path d="M600 0V600"/><path d="M650 0V600"/><path d="M700 0V600"/><path d="M750 0V600"/><path d="M800 0V600"/><path d="M0 0H800"/><path d="M0 50H800"/><path d="M0 100H800"/><path d="M0 150H800"/><path d="M0 200H800"/><path d="M0 250H800"/><path d="M0 300H800"/><path d="M0 350H800"/><path d="M0 400H800"/><path d="M0 450H800"/><path d="M0 500H800"/><path d="M0 550H800"/><path d="M0 600H800"/></g>
+<circle cx="400" cy="290" r="250" fill="url(#glow)"/>
+<ellipse cx="400" cy="500" rx="210" ry="20" fill="#000" opacity=".55"/>
+<path d="M240 230c0-25 20-45 45-45h230c25 0 45 20 45 45v190c0 25-20 45-45 45H285c-25 0-45-20-45-45z" fill="url(#m)" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="285" y="205" width="230" height="110" rx="14" fill="#1f2a33" stroke="#0a0a0a" stroke-width="6"/>
+<path d="M300 230l60 60" stroke="#fff" stroke-opacity=".2" stroke-width="14"/>
+<path d="M260 345h280" stroke="#fdbe0a" stroke-width="8" stroke-dasharray="14 8"/>
+<rect x="520" y="330" width="26" height="40" rx="6" fill="url(#y)" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 160c0-25 160-25 160 0" fill="none" stroke="#555" stroke-width="14" stroke-linecap="round"/>
+<path d="M240 300h-40M560 300h40" stroke="#555" stroke-width="16" stroke-linecap="round"/>
+</svg>
