@@ -17,3 +17,9 @@ test("next dev + local PGlite: one connection (PGlite needs it)", () => {
   vi.stubEnv("NODE_ENV", "development");
   expect(poolSize(PGLITE)).toBe(1);
 });
+
+test("Vercel (or any Node server): one shared client for all requests, so a pool", () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("VERCEL", "1");
+  expect(poolSize(SUPABASE)).toBe(10);
+});

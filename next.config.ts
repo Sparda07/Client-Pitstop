@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-// Lets `npm run dev` use Cloudflare bindings (R2, settings from .env) locally.
-initOpenNextCloudflareForDev();
+// Lets `npm run dev` use Cloudflare bindings (R2, D1) locally. Only in development: a production
+// server outside Cloudflare (e.g. Vercel, `next start`) runs without them.
+if (process.env.NODE_ENV === "development") initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   async redirects() {
