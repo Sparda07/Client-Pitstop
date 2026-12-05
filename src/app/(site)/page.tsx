@@ -1,5 +1,5 @@
 import { Footer } from "@/components/site/Footer";
-import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteHeader } from "@/components/site/header/SiteHeader";
 import { TopBar } from "@/components/site/TopBar";
 import { CartProvider } from "@/modules/cart/CartContext";
 import { CartDrawer } from "@/modules/cart/CartDrawer";

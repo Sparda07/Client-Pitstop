@@ -1,6 +1,8 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useScrolled } from "@/hooks/useScrolled";
 import { CustomersTab } from "@/modules/customers/components/CustomersTab";
 import { OrdersTab } from "@/modules/orders/components/OrdersTab";
 import type { Order } from "@/modules/orders/types";
@@ -23,6 +25,7 @@ export function AdminApp() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
+  const scrolled = useScrolled(8);
 
   const toast: Toast = useCallback((text, isError) => {
     const id = ++nextId.current;
@@ -75,9 +78,14 @@ export function AdminApp() {
 
   const pending = orders.filter((o) => o.status === "pending").length;
   return (
-    <>
-      <AdminHeader user={user} onLogout={logout} />
-      <main className="m-auto max-w-[1200px] px-[5vw] pt-6 pb-16">
+    <MotionConfig reducedMotion="user">
+      {/* Header and tabs stay together at the top while lists scroll underneath. */}
+      <div
+        className={`sticky top-0 z-10 border-b border-line [backdrop-filter:blur(12px)_saturate(140%)] transition-[background-color,box-shadow] duration-300 ${
+          scrolled ? "bg-black/80 shadow-[0_12px_32px_-14px_rgba(0,0,0,.9)]" : "bg-black/92"
+        }`}
+      >
+        <AdminHeader user={user} onLogout={logout} />
         <Tabs
           tab={tab}
           pending={pending}
@@ -86,6 +94,8 @@ export function AdminApp() {
             if (k === "orders") loadOrders();
           }}
         />
+      </div>
+      <main className="m-auto max-w-[1200px] px-[5vw] pt-6 pb-16">
         {tab === "overview" && <OverviewTab toast={toast} />}
         {tab === "products" && <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} />}
         {tab === "orders" && <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} />}
@@ -94,6 +104,6 @@ export function AdminApp() {
         {tab === "settings" && <SettingsTab toast={toast} />}
       </main>
       <Toasts items={toasts} />
-    </>
+    </MotionConfig>
   );
 }
