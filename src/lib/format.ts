@@ -15,6 +15,16 @@ export const tel = (n: string): string => "tel:" + n.replace(/[^\d+]/g, "");
 /** WhatsApp chat link to the shop with a pre-filled message. */
 export const wa = (text: string): string => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 
+/** WhatsApp chat link to any number (01XXXXXXXXX, +880…, 880…); the shop's number when empty. */
+export function waTo(phone: string, text: string): string {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("01")) digits = "88" + digits;
+  return `https://wa.me/${digits || SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+/** "18,500 km" */
+export const km = (n: number): string => n.toLocaleString("en-IN") + " km";
+
 export type StockLevel = "in" | "low" | "out";
 
 const level = (qty: unknown, lowAt: number): StockLevel => {

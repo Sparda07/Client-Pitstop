@@ -9,7 +9,7 @@ import * as schema from "./schema";
 function connect(url: string) {
   // prepare: false — the transaction pooler (port 6543) does not keep prepared statements.
   // fetch_types: false — skips an extra type lookup on every new connection; no custom types are used.
-  // max: 1 per request in production (one TLS handshake), a small pool in `next dev` — see pool.ts.
+  // max: a few connections per request in production, a bigger pool in `next dev` — see pool.ts.
   // Await queries one after another, never in parallel:
   //   the Supabase transaction pooler hangs on pipelined queries (tests/unit/no-parallel-queries.test.ts guards this).
   return drizzle(postgres(url, { prepare: false, fetch_types: false, max: poolSize(url), idle_timeout: 20 }), { schema });

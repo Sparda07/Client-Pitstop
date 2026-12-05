@@ -3,6 +3,7 @@ export const NAV_LINKS = [
   ["/", "Home"],
   ["/services", "Services"],
   ["/products", "Products"],
+  ["/bikes", "Used bikes"],
   ["/about", "About us"],
   ["/contact", "Contact"],
 ] as const;

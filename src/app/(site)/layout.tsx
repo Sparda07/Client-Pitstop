@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import { Footer } from "@/components/site/Footer";
 import { hind, inter } from "@/components/site/fonts";
+import { LocationMap } from "@/components/site/LocationMap";
 import { SiteHeader } from "@/components/site/header/SiteHeader";
 import { TopBar } from "@/components/site/TopBar";
 import { SITE } from "@/config/site";
 import { CartProvider } from "@/modules/cart/CartContext";
 import { CartDrawer } from "@/modules/cart/CartDrawer";
-import { listProducts } from "@/modules/products/repository";
-import { loadShopProducts } from "@/modules/shop/loadShopProducts";
+import { getShopProducts } from "@/modules/shop/loadShopProducts";
 
 export const dynamic = "force-dynamic"; // stock and prices are always live from the database
 
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 /** Shared frame of every public page: top bar, header, footer and the cart. */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const products = await loadShopProducts(listProducts);
+  const products = await getShopProducts();
   return (
     <html lang="en" className={`${inter.variable} ${hind.variable} scroll-smooth scroll-pt-20 motion-reduce:scroll-auto`}>
       <body className="site bg-page font-sans text-[1rem] leading-[1.7] font-light text-ink">
@@ -30,6 +30,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <TopBar />
           <SiteHeader />
           <main>{children}</main>
+          <LocationMap />
           <Footer />
           <CartDrawer />
         </CartProvider>

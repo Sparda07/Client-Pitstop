@@ -29,7 +29,7 @@ export async function listProducts(): Promise<PublicProduct[]> {
     const list = byProduct.get(r.id) ?? [];
     const price = parsePrice(r.price);
     return {
-      id: r.id, name: r.name, category: r.category, qty: totalQty(r, list), img: r.img, desc: r.description, price,
+      id: r.id, name: r.name, category: r.category, qty: totalQty(r, list), img: r.img, desc: r.description, price, featured: r.featured,
       variants: list.map((v) => ({
         id: v.id, color: v.color, version: v.version, label: variantLabel(v), price: optionPrice(v.price) ?? price, qty: v.qty, img: v.img || "",
       })),
@@ -44,7 +44,7 @@ export async function listAdminProducts(): Promise<AdminProduct[]> {
     const list = byProduct.get(r.id) ?? [];
     const price = parsePrice(r.price);
     return {
-      id: r.id, name: r.name, category: r.category, qty: totalQty(r, list), img: r.img, desc: r.description, price, cost: r.cost || 0,
+      id: r.id, name: r.name, category: r.category, qty: totalQty(r, list), img: r.img, desc: r.description, price, cost: r.cost || 0, featured: r.featured,
       variants: list.map((v) => ({
         id: v.id, color: v.color, version: v.version, label: variantLabel(v), price: optionPrice(v.price) ?? price, qty: v.qty, img: v.img || "",
         ownPrice: v.price ?? "", cost: v.cost,

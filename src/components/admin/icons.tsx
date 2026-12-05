@@ -34,6 +34,13 @@ const PATHS = {
       <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
     </>
   ),
+  bikes: (
+    <>
+      <circle cx="5.5" cy="16.5" r="3.5" />
+      <circle cx="18.5" cy="16.5" r="3.5" />
+      <path d="M5.5 16.5l4-7h5l4 7M9.5 9.5L8 6H6M14.5 9.5l2-3.5h2" />
+    </>
+  ),
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   logout: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
 } satisfies Record<string, ReactNode>;

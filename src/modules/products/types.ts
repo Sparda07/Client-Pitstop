@@ -22,6 +22,8 @@ export interface PublicProduct {
   qty: number;
   img: string;
   desc?: string;
+  /** shown in "Featured" on the home page */
+  featured?: boolean;
   variants?: PublicVariant[];
 }
 
@@ -43,5 +45,6 @@ export interface AdminProduct {
   img: string;
   desc: string;
   cost: number;
+  featured: boolean;
   variants: AdminVariant[];
 }

@@ -8,6 +8,7 @@ export const TABS = [
   ["overview", "Overview"],
   ["products", "Products"],
   ["orders", "Orders"],
+  ["bikes", "Used bikes"],
   ["customers", "Customers"],
   ["suppliers", "Suppliers"],
   ["settings", "Settings"],

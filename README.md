@@ -16,14 +16,15 @@ Data lives in PostgreSQL on Supabase, product photos in Cloudflare R2. The site 
 
 | URL | Page | Main files |
 |---|---|---|
-| `/` | Home: hero, offers & updates banners, short "Why choose us" | `src/modules/home/components/` |
+| `/` | Home: hero, offers banners, featured products (★ in admin), best sellers, featured used bikes, partner logos (admin → Suppliers → "Show as a partner"), why choose us | `src/modules/home/components/` |
 | `/services` | Services with prices | `src/modules/services/` |
 | `/products`, `/products/<id>` | Shop and product pages | `src/modules/shop/` |
+| `/bikes`, `/bikes/<id>` | Second-hand bikes: photos, specs, price, ODO, seller contact (managed in admin → Used bikes) | `src/modules/bikes/` |
 | `/about` | About us, why choose us, our work | `src/modules/about/` |
 | `/contact` | Contact details and message form | `src/modules/contact/` |
 | `/book` | Booking form (`/book?service=…` pre-selects a service) | `src/modules/contact/components/BookForm.tsx` |
 
-Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`.
+Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`. Map pin at the bottom of every page: `mapQuery` in the same file.
 
 ## Folder map
 

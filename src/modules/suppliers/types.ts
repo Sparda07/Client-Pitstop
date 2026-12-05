@@ -6,6 +6,8 @@ export interface Supplier {
   email: string;
   address: string;
   note: string;
+  logo: string;
+  showOnSite: boolean;
   created_at: string;
   /** number of purchases */
   purchases: number;

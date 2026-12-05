@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useScrolled } from "@/hooks/useScrolled";
 import { BookButton } from "./BookButton";
+import { CartButton } from "./CartButton";
 import { DesktopNav } from "./DesktopNav";
 import { MenuButton, MobileMenu } from "./MobileMenu";
 
@@ -56,8 +57,9 @@ export function SiteHeader() {
               className={`block transition-[height] duration-500 ${scrolled ? "h-8 max-[560px]:h-[26px]" : "h-10 max-[900px]:h-8 max-[560px]:h-[26px]"}`}
             />
           </Link>
-          <nav className="flex items-center gap-3" aria-label="Main">
+          <nav className="flex items-center gap-3 max-[900px]:gap-1" aria-label="Main">
             <DesktopNav path={path} />
+            <CartButton />
             <BookButton className="max-[900px]:hidden" />
             <MenuButton open={open} onToggle={() => setOpen(!open)} />
           </nav>

@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Scrim } from "@/components/admin/Panel";
-import { btn, danger, ghost, twoCols } from "@/components/admin/styles";
+import { btn, checkRow, danger, ghost, twoCols } from "@/components/admin/styles";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
-import { uploadPhoto } from "../photo-upload";
+import { uploadPhoto } from "@/modules/media/photo-upload";
 import type { AdminProduct } from "../types";
 import { OptionRows, type OptionDraft } from "./OptionRows";
 import { QtyStepper } from "./QtyStepper";
@@ -19,6 +19,7 @@ export interface ProductDraft {
   img: string;
   desc: string;
   cost?: number | string;
+  featured?: boolean;
   variants?: AdminProduct["variants"];
 }
 
@@ -162,6 +163,9 @@ export function ProductDrawer({ draft, cats, toast, onClose, onSaved, onDeleted 
               </label>
             )}
           </div>
+          <label className={checkRow}>
+            <input type="checkbox" checked={!!d.featured} onChange={(e) => setD({ ...d, featured: e.target.checked })} /> Featured on the home page
+          </label>
           <OptionRows rows={options} onChange={setOptions} toast={toast} />
           <label>
             Description

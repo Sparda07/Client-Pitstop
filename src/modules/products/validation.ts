@@ -8,6 +8,7 @@ export interface ProductInput {
   img: string;
   description: string;
   cost: number;
+  featured: boolean;
 }
 
 export interface VariantInput {
@@ -34,6 +35,7 @@ export function parseProductInput(b: Body): ProductInput {
     img: photo(b.img),
     description: clean(b.desc, 500),
     cost: money(b.cost),
+    featured: !!b.featured,
   };
 }
 

@@ -20,6 +20,8 @@ export interface SiteInfo {
   hours: string;
   /** show "Only few left" at or below this number */
   lowStockAt: number;
+  /** what the map at the bottom of the page shows: the shop's name/address, or "latitude,longitude" for an exact pin */
+  mapQuery: string;
 }
 
 export interface Service {
@@ -56,6 +58,7 @@ export const SITE: SiteInfo = {
   locationNote: "",
   hours: "Thu–Mon 11:00AM – 10:00PM · Tues, Wed closed",
   lowStockAt: 5, // show "Only few left" at or below this number
+  mapQuery: "Chapra Masjid, Pirerbag, Mirpur 2, Dhaka 1216", // map pin: for an exact spot use "23.8041,90.3615" (right-click the place in Google Maps to copy it)
 };
 
 export const SERVICES: Service[] = [

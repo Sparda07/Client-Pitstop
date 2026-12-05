@@ -8,7 +8,11 @@ function shrink(file: File, done: (blob: Blob | null) => void) {
     const c = document.createElement("canvas");
     c.width = img.width * s;
     c.height = img.height * s;
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    const ctx = c.getContext("2d")!;
+    // JPEG has no transparency: paint white first so transparent logos don't turn black.
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
     c.toBlob(done, "image/jpeg", 0.8);
   };
   img.src = URL.createObjectURL(file);

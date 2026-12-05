@@ -2,15 +2,16 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Panel } from "@/components/admin/Panel";
-import { between, btn, btnRow, danger, ghost, info, miniCard, neg, sectionTitle, twoCols } from "@/components/admin/styles";
+import { between, btn, btnRow, checkRow, danger, ghost, info, miniCard, neg, sectionTitle, twoCols } from "@/components/admin/styles";
 import { formatDay } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
 import { printPurchase, printSupplier } from "@/modules/admin/print";
+import { uploadPhoto } from "@/modules/media/photo-upload";
 import type { Purchase } from "@/modules/purchases/types";
 import type { Supplier } from "../types";
 
-const BLANK = { name: "", phone: "", email: "", address: "", note: "" };
+const BLANK = { name: "", phone: "", email: "", address: "", note: "", logo: "", showOnSite: false };
 
 interface Props {
   sup: Supplier | null;
@@ -77,6 +78,23 @@ export function SupplierPanel({ sup, purchases, onClose, onChanged, onNewPurchas
           Note
           <textarea rows={2} value={f.note} onChange={set("note")} />
         </label>
+        <div className="flex items-center gap-4 rounded-[8px] border border-dashed border-line p-[.8rem]">
+          <label className="grid h-16 w-28 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-[8px] border border-line bg-white/95 text-[.72rem] text-black">
+            {f.logo ? <img src={f.logo} alt="" className="h-full w-full object-contain p-1" /> : "+ Logo"}
+            <input type="file" accept="image/*" hidden onChange={(e) => uploadPhoto(e.target.files?.[0], toast, (logo) => setF((x) => ({ ...x, logo })))} />
+          </label>
+          <div className="grid gap-1">
+            <label className={checkRow}>
+              <input type="checkbox" checked={!!f.showOnSite} onChange={(e) => setF({ ...f, showOnSite: e.target.checked })} /> Show as a partner on the website
+            </label>
+            <span className="text-[.75rem] text-muted">The logo slides along the partners strip on the home page.{f.logo ? " " : ""}</span>
+            {f.logo ? (
+              <button type="button" className={`${ghost} w-fit text-[.75rem]`} onClick={() => setF({ ...f, logo: "" })}>
+                Remove logo
+              </button>
+            ) : null}
+          </div>
+        </div>
         <div className={btnRow}>
           <button className={btn} type="submit">
             Save supplier

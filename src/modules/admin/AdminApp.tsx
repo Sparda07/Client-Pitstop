@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrolled } from "@/hooks/useScrolled";
+import { BikesTab } from "@/modules/bikes/components/BikesTab";
 import { CustomersTab } from "@/modules/customers/components/CustomersTab";
 import { OrdersTab } from "@/modules/orders/components/OrdersTab";
 import type { Order } from "@/modules/orders/types";
@@ -99,6 +100,7 @@ export function AdminApp() {
         {tab === "overview" && <OverviewTab toast={toast} />}
         {tab === "products" && <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} />}
         {tab === "orders" && <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} />}
+        {tab === "bikes" && <BikesTab toast={toast} />}
         {tab === "customers" && <CustomersTab toast={toast} />}
         {tab === "suppliers" && <SuppliersTab products={items} toast={toast} reloadProducts={loadProducts} />}
         {tab === "settings" && <SettingsTab toast={toast} />}

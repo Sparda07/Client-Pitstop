@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
-import { listProducts } from "@/modules/products/repository";
 import { ProductDetail } from "@/modules/shop/components/ProductDetail";
-import { loadShopProducts } from "@/modules/shop/loadShopProducts";
+import { getShopProducts } from "@/modules/shop/loadShopProducts";
 
 type Props = { params: Promise<{ id: string }> };
 
 async function findProduct(id: string) {
-  const products = await loadShopProducts(listProducts);
+  const products = await getShopProducts();
   return products.find((p) => p.id != null && String(p.id) === id);
 }
 

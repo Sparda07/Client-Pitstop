@@ -2,6 +2,7 @@
 // Change a table here, then run `npm run db:generate` to write the SQL migration into drizzle/.
 import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import type { BikeSpec } from "@/modules/bikes/types";
 import type { OrderItem } from "@/modules/orders/types";
 import type { PurchaseItem } from "@/modules/purchases/types";
 
@@ -24,6 +25,8 @@ export const products = pgTable("products", {
   img: text("img").notNull().default(""),
   description: text("description").notNull().default(""),
   cost: integer("cost").notNull().default(0),
+  /** shown in "Featured" on the home page */
+  featured: boolean("featured").notNull().default(false),
 }).enableRLS();
 
 export const variants = pgTable(
@@ -73,6 +76,10 @@ export const suppliers = pgTable("suppliers", {
   email: text("email").notNull().default(""),
   address: text("address").notNull().default(""),
   note: text("note").notNull().default(""),
+  /** logo picture for the partners strip on the website */
+  logo: text("logo").notNull().default(""),
+  /** true = show this supplier in the partners strip */
+  showOnSite: boolean("show_on_site").notNull().default(false),
   createdAt: createdAt(),
 }).enableRLS();
 
@@ -94,8 +101,29 @@ export const purchases = pgTable(
   (t) => [index("purchases_supplier").on(t.supplierId)],
 ).enableRLS();
 
+/** Second-hand bikes for sale (the /bikes pages). */
+export const usedBikes = pgTable("used_bikes", {
+  id: id(),
+  title: text("title").notNull(),
+  brand: text("brand").notNull().default(""),
+  year: integer("year"),
+  price: integer("price").notNull().default(0),
+  /** odometer, km */
+  odo: integer("odo").notNull().default(0),
+  specs: jsonb("specs").notNull().$type<BikeSpec[]>().default(sql`'[]'::jsonb`),
+  description: text("description").notNull().default(""),
+  images: jsonb("images").notNull().$type<string[]>().default(sql`'[]'::jsonb`),
+  contactName: text("contact_name").notNull().default(""),
+  contactPhone: text("contact_phone").notNull().default(""),
+  /** available | sold | hidden */
+  status: text("status").notNull().default("available"),
+  featured: boolean("featured").notNull().default(false),
+  createdAt: createdAt(),
+}).enableRLS();
+
 export type ProductRow = typeof products.$inferSelect;
 export type VariantRow = typeof variants.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 export type SupplierRow = typeof suppliers.$inferSelect;
 export type PurchaseRow = typeof purchases.$inferSelect;
+export type UsedBikeRow = typeof usedBikes.$inferSelect;

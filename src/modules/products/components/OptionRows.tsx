@@ -2,7 +2,7 @@
 
 import { ghost } from "@/components/admin/styles";
 import type { Toast } from "@/modules/admin/api-client";
-import { uploadPhoto } from "../photo-upload";
+import { uploadPhoto } from "@/modules/media/photo-upload";
 
 /** An option row in the edit form (strings while typing). */
 export interface OptionDraft {

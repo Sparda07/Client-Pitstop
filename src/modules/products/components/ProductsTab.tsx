@@ -106,6 +106,7 @@ export function ProductsTab({ items, setItems, toast, reload }: Props) {
                 <div onClick={open} className="relative grid aspect-[4/3] cursor-pointer place-items-center bg-raised text-[.8rem] text-muted">
                   {p.img ? <img src={p.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : "No photo"}
                   <span className={`absolute top-[.7rem] left-0 px-[.7rem] py-[.1rem] text-[.72rem] font-semibold text-black ${BADGE[level]}`}>{STOCK_LABEL[level]}</span>
+                  {p.featured ? <span className="absolute top-[.7rem] right-[.7rem] text-brand" title="Featured on the home page">★</span> : null}
                 </div>
                 <div onClick={open} className="grid flex-1 cursor-pointer gap-[.15rem] p-[.9rem] [&_small]:text-muted">
                   <small>

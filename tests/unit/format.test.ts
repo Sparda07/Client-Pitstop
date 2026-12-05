@@ -30,3 +30,18 @@ describe("format", () => {
     expect(adminStock({ qty: 6 })).toBe("in");
   });
 });
+
+import { km, waTo } from "@/lib/format";
+
+describe("waTo / km", () => {
+  test("WhatsApp link to a Bangladeshi mobile number in any common format", () => {
+    expect(waTo("01711-111111", "Hi")).toBe("https://wa.me/8801711111111?text=Hi");
+    expect(waTo("+880 1711 111111", "Hi")).toBe("https://wa.me/8801711111111?text=Hi");
+  });
+  test("falls back to the shop's WhatsApp when no number is given", () => {
+    expect(waTo("", "Hi")).toBe("https://wa.me/8801992855696?text=Hi");
+  });
+  test("km readings", () => {
+    expect(km(18500)).toBe("18,500 km");
+  });
+});

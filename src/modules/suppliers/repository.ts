@@ -11,7 +11,7 @@ export async function listSuppliers(): Promise<Supplier[]> {
   return db
     .select({
       id: suppliers.id, name: suppliers.name, phone: suppliers.phone, email: suppliers.email, address: suppliers.address,
-      note: suppliers.note, created_at: suppliers.createdAt,
+      note: suppliers.note, logo: suppliers.logo, showOnSite: suppliers.showOnSite, created_at: suppliers.createdAt,
       purchases: count(purchases.id),
       total: sql<number>`coalesce(sum(${purchases.total}), 0)`.mapWith(Number),
       paid: sql<number>`coalesce(sum(${purchases.paid}), 0)`.mapWith(Number),
@@ -38,4 +38,10 @@ export async function deleteSupplier(id: number): Promise<void> {
   const [{ n }] = await db.select({ n: count() }).from(purchases).where(eq(purchases.supplierId, id));
   if (n) throw new HttpError(409, "This supplier has purchases. Delete those first.");
   await db.delete(suppliers).where(eq(suppliers.id, id));
+}
+
+/** Suppliers the shop chose to show as partners on the website (name and logo only). */
+export async function listPartners(): Promise<{ name: string; logo: string }[]> {
+  const db = await getDb();
+  return db.select({ name: suppliers.name, logo: suppliers.logo }).from(suppliers).where(eq(suppliers.showOnSite, true)).orderBy(sql`lower(${suppliers.name})`);
 }
