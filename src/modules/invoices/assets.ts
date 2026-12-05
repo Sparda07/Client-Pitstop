@@ -6,7 +6,10 @@ export interface InvoiceAssets {
   logo: Uint8Array | null;
 }
 
-let cached: Promise<InvoiceAssets> | null = null;
+// One entry per site address, so a request with a forged Host header can only affect its own
+// invoice, never the files cached for the real site. Kept small: a site has one or two addresses.
+const cache = new Map<string, Promise<InvoiceAssets>>();
+const MAX_ORIGINS = 4;
 
 async function get(origin: string, path: string): Promise<Uint8Array> {
   const res = await fetch(new URL(path, origin));
@@ -15,11 +18,16 @@ async function get(origin: string, path: string): Promise<Uint8Array> {
 }
 
 export function loadInvoiceAssets(origin: string): Promise<InvoiceAssets> {
-  cached ??= (async () => ({
-    regular: await get(origin, "/fonts/HindSiliguri-Regular.ttf"),
-    bold: await get(origin, "/fonts/HindSiliguri-SemiBold.ttf"),
-    logo: await get(origin, "/logo.png").catch(() => null),
-  }))();
-  cached.catch(() => (cached = null)); // try again next time after a failure
-  return cached;
+  let p = cache.get(origin);
+  if (!p) {
+    p = (async () => ({
+      regular: await get(origin, "/fonts/HindSiliguri-Regular.ttf"),
+      bold: await get(origin, "/fonts/HindSiliguri-SemiBold.ttf"),
+      logo: await get(origin, "/logo.png").catch(() => null),
+    }))();
+    if (cache.size >= MAX_ORIGINS) cache.delete(cache.keys().next().value!);
+    cache.set(origin, p);
+    p.catch(() => cache.delete(origin)); // try again next time after a failure
+  }
+  return p;
 }
