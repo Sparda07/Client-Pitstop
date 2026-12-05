@@ -89,9 +89,14 @@ export function CustomersTab({ toast, intent, onIntentDone }: { toast: Toast } &
               <p>{o.items.map((i) => i.name + (i.variant ? " (" + i.variant + ")" : "") + " × " + i.qty).join(", ")}</p>
               <div className={between}>
                 <b>{taka(o.total)}</b>
-                <button className={ghost} onClick={() => printOrder(o)}>
-                  Print invoice
-                </button>
+                <span className="flex gap-2">
+                  <button className={ghost} onClick={() => printOrder(o)}>
+                    Print invoice
+                  </button>
+                  <a className={`${ghost} text-ink no-underline`} href={`/api/orders/${o.id}/invoice`} download aria-label={`Download invoice ${o.orderNo} as PDF`}>
+                    PDF
+                  </a>
+                </span>
               </div>
             </div>
           ))}

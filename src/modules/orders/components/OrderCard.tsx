@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/admin/icons";
 import { ghost } from "@/components/admin/styles";
 import { formatDateTime } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
@@ -75,9 +76,14 @@ export function OrderCard({ o, onStatus }: { o: Order; onStatus: (o: Order, stat
         </div>
       </div>
       <footer className="mt-[.9rem] flex flex-wrap items-center gap-4 border-t border-[#2a2a2a] pt-[.8rem]">
-        <button className={`${ghost} mr-[.8rem]`} onClick={() => printOrder(o)}>
-          Print invoice
-        </button>
+        <span className="mr-[.8rem] flex flex-wrap gap-2">
+          <button className={ghost} onClick={() => printOrder(o)}>
+            Print invoice
+          </button>
+          <a className={`${ghost} inline-flex items-center gap-1.5 text-ink no-underline`} href={`/api/orders/${o.id}/invoice`} download>
+            <Icon name="download" className="h-4 w-4" /> Download PDF
+          </a>
+        </span>
         <label>
           Status{" "}
           <select
