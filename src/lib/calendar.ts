@@ -34,6 +34,18 @@ export const addDays = (iso: string, n: number): string => {
   return isoDate(y, m, d + n);
 };
 
+/** Whole days from `a` to `b` (negative when b is earlier). */
+export const daysBetween = (a: string, b: string): number => {
+  const t = (iso: string) => Date.UTC(...parts(iso));
+  return Math.round((t(b) - t(a)) / 86400000);
+};
+
+/** "20 Dec" */
+export const formatShort = (iso: string): string => {
+  const [, m, d] = parts(iso);
+  return `${d} ${MONTHS[m].slice(0, 3)}`;
+};
+
 /** "Sat, 20 Dec 2026" */
 export function formatLong(iso: string): string {
   const [y, m, d] = parts(iso);

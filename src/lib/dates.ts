@@ -26,6 +26,13 @@ export function rangeBounds(range: string): { fromUtc?: string; fromDate?: strin
   };
 }
 
+/** Dhaka midnight of a "YYYY-MM-DD" day as a stored UTC timestamp ("2026-12-05" → "2026-12-04 18:00:00"). */
+export const dhakaDayStartUtc = (iso: string): string =>
+  new Date(new Date(iso + "T00:00:00Z").getTime() - DHAKA_OFFSET_MS).toISOString().slice(0, 19).replace("T", " ");
+
+/** Dhaka "YYYY-MM-DD" of a stored UTC timestamp. */
+export const dhakaDate = (s: string): string => toDhaka(s).toISOString().slice(0, 10);
+
 /** Today's date in Dhaka, "YYYY-MM-DD". */
 export const todayDhaka = (): string => new Date(Date.now() + DHAKA_OFFSET_MS).toISOString().slice(0, 10);
 

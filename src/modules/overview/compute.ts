@@ -12,9 +12,31 @@ export interface OverviewInput {
   purchases: SupplierPurchaseRow[];
 }
 
+type CostProduct = { id: number; cost: number };
+type CostVariant = { id: number; productId: number; cost: number | null };
+
+/** Unit cost of an order line: the cost saved on the order, else today's option/product cost. */
+export function costLookup(products: CostProduct[], variants: CostVariant[]): (i: OrderItem) => number {
+  const productCost = new Map(products.map((p) => [p.id, p.cost || 0]));
+  const variantCost = new Map(variants.map((v) => [v.id, v.cost ?? productCost.get(v.productId) ?? 0]));
+  return (i) => i.cost ?? (i.variantId ? variantCost.get(i.variantId) : productCost.get(i.id)) ?? 0;
+}
+
+/** Sales, cost and units of one order's lines. */
+export function orderLines(o: { items: OrderItem[] }, cost: (i: OrderItem) => number): { sales: number; cost: number; units: number } {
+  let sales = 0, c = 0, units = 0;
+  for (const i of o.items) {
+    sales += i.price * i.qty;
+    c += cost(i) * i.qty;
+    units += i.qty;
+  }
+  return { sales, cost: c, units };
+}
+
 export function computeOverview({ range, orders, products, variants, purchases }: OverviewInput): Overview {
   const productCost = new Map(products.map((p) => [p.id, p.cost || 0]));
   const variantCost = new Map(variants.map((v) => [v.id, v.cost ?? productCost.get(v.productId) ?? 0]));
+  const costOf = costLookup(products, variants);
 
   let sales = 0, cogs = 0, delivery = 0, units = 0, sold = 0;
   const status: Record<string, number> = {};
@@ -31,7 +53,7 @@ export function computeOverview({ range, orders, products, variants, purchases }
     byMonth.set(mk, month);
     for (const i of o.items) {
       // Old orders without a saved cost use today's cost.
-      const unitCost = i.cost ?? (i.variantId ? variantCost.get(i.variantId) : productCost.get(i.id)) ?? 0;
+      const unitCost = costOf(i);
       const revenue = i.price * i.qty, cost = unitCost * i.qty;
       sales += revenue; cogs += cost; units += i.qty;
       month.sales += revenue; month.cost += cost;
