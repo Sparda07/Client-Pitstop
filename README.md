@@ -10,7 +10,8 @@ Data lives in PostgreSQL on Supabase, product photos in Cloudflare R2. The site 
 | Phone, address, hours, services, gallery, "why us" | `src/config/site.ts` |
 | Colours, fonts, hero picture | `src/styles/globals.css` (top of file, `@theme`) |
 | Site photos / logo | `public/images/…`, `public/logo.png` |
-| Products + options, stock, orders, customers, suppliers, purchases, profit, delivery charge, bKash/Nagad | `/admin` (no code) |
+| Products + options, stock, orders, bookings, customers, suppliers, purchases, profit, delivery charge, bKash/Nagad | `/admin` (no code) |
+| Invoice PDF layout | `src/modules/invoices/pdf.ts` (fonts in `public/fonts`, logo `public/logo.png`) |
 
 ## Pages
 
@@ -24,6 +25,23 @@ Data lives in PostgreSQL on Supabase, product photos in Cloudflare R2. The site 
 | `/contact` | Contact details and message form | `src/modules/contact/` |
 | `/book` | Booking form (`/book?service=…` pre-selects a service) | `src/modules/contact/components/BookForm.tsx` |
 
+## Admin
+
+`/admin` is one app with a sidebar; each section has its own URL (`/admin/orders`, `/admin/bookings` …).
+
+| URL | Section |
+|---|---|
+| `/admin` | Dashboard: sales, orders, profit and average order for a period (Today … This year, or custom dates), sales chart, orders to confirm, new bookings, low stock, recent orders, top products, money owed and stock value |
+| `/admin/orders` | Orders: search, status, print or download the PDF invoice |
+| `/admin/bookings` | Service bookings from `/book`: confirm (emails the customer), mark done, cancel |
+| `/admin/products`, `/admin/bikes` | Products with options and stock, used bikes |
+| `/admin/customers`, `/admin/suppliers` | Customers built from orders; suppliers and stock purchases |
+| `/admin/reports`, `/admin/settings` | Profit report; delivery charges and payment methods |
+
+Ctrl+K searches orders, customers, products and bikes. The **New** button adds a product, bike, purchase or supplier from anywhere.
+
+**Invoices:** every website order has a PDF invoice at `/api/orders/<id>/invoice` (admin only). The customer gets it attached to the "order received" and "delivered" emails. The Bangla-capable font is Hind Siliguri (SIL Open Font License, `public/fonts/OFL.txt`).
+
 Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`. Map pin at the bottom of every page: `mapQuery` in the same file.
 
 ## Folder map
@@ -33,7 +51,10 @@ src/
   app/            Pages and API routes only. Each route is a few lines that call a module.
   modules/        One folder per feature. Inside: types.ts, validation.ts, repository.ts (database),
                   service.ts (business rules) and components/ (the UI for that feature).
-    admin/        Admin shell: login, header, tabs, API client, print pages
+    admin/        Admin app: login, sidebar, search, sections and URLs, API client, print pages
+    bookings/     Saved service bookings and their status
+    dashboard/    Admin Dashboard numbers (compute.ts) and its cards and chart
+    invoices/     PDF invoices (pdf-lib)
     auth/         Admin login sessions
     cart/         Cart, checkout and "order placed" drawer
     contact/      Booking, contact and enquiry forms (POST to /api/bookings and /api/contact)
