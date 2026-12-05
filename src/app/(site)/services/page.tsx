@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/site/PageHeader";
-import { Section } from "@/components/site/Section";
-import { Reveal } from "@/components/site/motion/Reveal";
-import { ServicesGrid } from "@/modules/services/components/ServicesGrid";
+import { BookCta } from "@/modules/home/components/BookCta";
+import { HowItWorks } from "@/modules/services/components/HowItWorks";
+import { ServiceRows } from "@/modules/services/components/ServiceRows";
+import { ServicesFaq } from "@/modules/services/components/ServicesFaq";
+import { ServicesHero } from "@/modules/services/components/ServicesHero";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -12,12 +13,11 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <PageHeader title="Our services" image="/images/service-repair.jpg" intro="From regular servicing to repairs, upgrades and detailing – everything your bike needs, in one place." />
-      <Section id="services">
-        <Reveal>
-          <ServicesGrid />
-        </Reveal>
-      </Section>
+      <ServicesHero />
+      <ServiceRows />
+      <HowItWorks />
+      <ServicesFaq />
+      <BookCta />
     </>
   );
 }
