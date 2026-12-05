@@ -16,6 +16,8 @@ export interface SiteInfo {
   address: string;
   locationNote: string;
   hours: string;
+  /** weekdays the shop is closed, 0 = Sunday … 6 = Saturday; the booking calendar greys these out */
+  closedDays: number[];
   /** show "Only few left" at or below this number */
   lowStockAt: number;
   /** what the map at the bottom of the page shows: the shop's name/address, or "latitude,longitude" for an exact pin */
@@ -54,6 +56,7 @@ export const SITE: SiteInfo = {
   address: "Abu bakkar madrasa road, 60ft Pirerbag, Chapra Masjid' Mirpur 2, Dhaka 1216",
   locationNote: "",
   hours: "Thu–Mon 11:00AM – 10:00PM · Tues, Wed closed",
+  closedDays: [2, 3], // Tuesday and Wednesday – keep in step with "hours" above
   lowStockAt: 5, // show "Only few left" at or below this number
   mapQuery: "Chapra Masjid, Pirerbag, Mirpur 2, Dhaka 1216", // map pin: for an exact spot use "23.8041,90.3615" (right-click the place in Google Maps to copy it)
 };

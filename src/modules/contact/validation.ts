@@ -1,3 +1,5 @@
+import { SITE } from "@/config/site";
+import { isIsoDate, weekday } from "@/lib/calendar";
 import { todayDhaka } from "@/lib/dates";
 import { HttpError } from "@/lib/http";
 import { clean, normEmail, normPhone } from "@/lib/sanitize";
@@ -18,7 +20,7 @@ export function parseMessage(b: Body): Message {
 
 /** Booking form body → clean booking. */
 export function parseBooking(b: Body): BookingRequest {
-  const date = typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : "";
+  const date = isIsoDate(b.date) ? b.date : "";
   const r = {
     name: clean(b.name, 80), phone: normPhone(b.phone), email: normEmail(b.email), bike: clean(b.bike, 80),
     service: clean(b.service, 80), date, details: clean(b.details, 1000),
@@ -28,5 +30,6 @@ export function parseBooking(b: Body): BookingRequest {
   if (!r.email) throw bad("Enter a valid email address – we send your confirmation there");
   if (!bookableServices().includes(r.service)) throw bad("Choose a service");
   if (date && date < todayDhaka()) throw bad("Choose today or a later date");
+  if (date && SITE.closedDays.includes(weekday(date))) throw bad("We are closed that day – please choose another date");
   return r;
 }

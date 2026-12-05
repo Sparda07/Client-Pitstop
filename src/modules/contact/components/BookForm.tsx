@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { DatePicker } from "@/components/DatePicker";
 import { btn, formMsg } from "@/components/site/styles";
 import { SITE } from "@/config/site";
+import { todayDhaka } from "@/lib/dates";
 import { postForm } from "../post";
 
 /** Fields in this form sit on the grey section, so inputs and selects get a black background. */
@@ -65,7 +67,7 @@ export function BookForm({ services, defaultService = "" }: { services: string[]
       </label>
       <label>
         Preferred date
-        <input type="date" name="date" className={dark} />
+        <DatePicker name="date" min={todayDhaka()} closedDays={SITE.closedDays} placeholder="Any day – or pick one" className={dark} />
       </label>
       <label>
         Additional details (optional)

@@ -28,3 +28,14 @@ describe("parseBooking", () => {
     expect(() => parseBooking({ ...ok, phone: "123" })).toThrow("Enter a valid mobile number");
   });
 });
+
+describe("parseBooking dates", () => {
+  const ok = { name: "Karim", phone: "01822222222", email: "karim@example.com", bike: "R15", service: "Wash & detailing", details: "" };
+  test("days the shop is closed (Tue, Wed) are refused", () => {
+    expect(() => parseBooking({ ...ok, date: "2099-01-06" })).toThrow("We are closed that day"); // a Tuesday
+    expect(parseBooking({ ...ok, date: "2099-01-08" }).date).toBe("2099-01-08"); // a Thursday
+  });
+  test("impossible dates are ignored", () => {
+    expect(parseBooking({ ...ok, date: "2099-02-30" }).date).toBe("");
+  });
+});

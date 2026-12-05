@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Panel } from "@/components/admin/Panel";
+import { DatePicker } from "@/components/DatePicker";
 import { btn, btnRow, checkRow, ghost, info, sectionTitle, select, twoCols } from "@/components/admin/styles";
 import { todayDhaka } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
@@ -80,7 +81,7 @@ export function PurchasePanel({ sups, products, supplierId, onClose, onSaved, to
           </label>
           <label>
             Date
-            <input type="date" required value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
+            <DatePicker variant="admin" required max={todayDhaka()} value={f.date} onChange={(date) => setF({ ...f, date })} />
           </label>
         </div>
         <h3 className={sectionTitle}>Items bought</h3>
