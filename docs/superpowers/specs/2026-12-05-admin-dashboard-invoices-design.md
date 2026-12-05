@@ -1,6 +1,6 @@
 # Admin dashboard, PDF invoices and saved bookings – design
 
-Date: 2026-12-05 · Status: waiting for the owner's approval
+Date: 2026-12-05 · Status: approved by the owner (2026-12-05)
 
 ## Intent
 
@@ -166,10 +166,9 @@ Loading: skeleton placeholders shaped like the cards; empty states with a plain 
   items table (#, item + option, qty, unit price, amount); subtotal, delivery, total; a short thank-you
   line and the opening hours. Black text, one thin brand-yellow accent bar; numbers right-aligned;
   amounts with "৳".
-- **Font**: one open-licence font file (OFL) with Latin, the ৳ sign and Bangla letters, stored under
-  `public/fonts/` and embedded (subset) into each PDF. Known limit: the PDF library doesn't do Bangla
-  conjunct shaping, so a Bangla name may print with separated letters; checkout labels are English and
-  almost all entries are English, so this is accepted for now.
+- **Font**: everything on the site, the admin and the invoice is in English (owner, 2026-12-05), so the
+  PDF needs only a Latin font that also has the "৳" sign — one open-licence (OFL) font file stored under
+  `public/fonts/` (regular + bold), embedded as a subset. No Bangla shaping needed.
 - **Where it's generated**: `src/modules/invoices/` — `invoiceData(order)` (pure: status stamp, rows,
   totals; unit-tested) and `renderInvoicePdf(data, assets)` (bytes). The font and logo are loaded in a
   way that works on both Vercel and Workers (e.g. fetched from the site's own `/fonts/…` and `/logo.png`
