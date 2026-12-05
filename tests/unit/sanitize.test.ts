@@ -41,3 +41,18 @@ describe("sanitize", () => {
     expect(imgOk("/imagesx/a.jpg")).toBe("");
   });
 });
+
+import { normEmail } from "@/lib/sanitize";
+
+describe("normEmail", () => {
+  test("lower-cases and trims a valid address", () => {
+    expect(normEmail("  Rahim.Uddin@Gmail.COM ")).toBe("rahim.uddin@gmail.com");
+  });
+  test("rejects anything that is not an email address", () => {
+    expect(normEmail("rahim")).toBe("");
+    expect(normEmail("a@b")).toBe("");
+    expect(normEmail("a b@c.com")).toBe("");
+    expect(normEmail("x@y.com\nBcc: z@w.com")).toBe("");
+    expect(normEmail(undefined)).toBe("");
+  });
+});

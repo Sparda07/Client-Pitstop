@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { taka, takaAdmin, tel, wa, stockOf, adminStock } from "@/lib/format";
+import { km, mailTo, taka, takaAdmin, tel, stockOf, adminStock } from "@/lib/format";
 
 describe("format", () => {
   test("taka formats numbers in Indian grouping", () => {
@@ -16,8 +16,10 @@ describe("format", () => {
   test("tel strips spaces", () => {
     expect(tel("+880 1992 855 696")).toBe("tel:+8801992855696");
   });
-  test("wa builds a WhatsApp link", () => {
-    expect(wa("Hi there")).toBe("https://wa.me/8801992855696?text=Hi%20there");
+  test("mailTo builds an email link to the shop", () => {
+    expect(mailTo("Order", "Hi there")).toBe("mailto:pitstop1216r@gmail.com?subject=Order&body=Hi%20there");
+    expect(mailTo("Hello")).toBe("mailto:pitstop1216r@gmail.com?subject=Hello");
+    expect(mailTo("Hi", "", "a@b.co")).toBe("mailto:a@b.co?subject=Hi");
   });
   test("stockOf (public site)", () => {
     expect(stockOf({ qty: 5 })).toEqual({ cls: "low", text: "Only few left" });
@@ -31,16 +33,7 @@ describe("format", () => {
   });
 });
 
-import { km, waTo } from "@/lib/format";
-
-describe("waTo / km", () => {
-  test("WhatsApp link to a Bangladeshi mobile number in any common format", () => {
-    expect(waTo("01711-111111", "Hi")).toBe("https://wa.me/8801711111111?text=Hi");
-    expect(waTo("+880 1711 111111", "Hi")).toBe("https://wa.me/8801711111111?text=Hi");
-  });
-  test("falls back to the shop's WhatsApp when no number is given", () => {
-    expect(waTo("", "Hi")).toBe("https://wa.me/8801992855696?text=Hi");
-  });
+describe("km", () => {
   test("km readings", () => {
     expect(km(18500)).toBe("18,500 km");
   });

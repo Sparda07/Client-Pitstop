@@ -3,9 +3,11 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb, runBatch } from "@/db/client";
 import { orders, products, variants } from "@/db/schema";
 import { HttpError } from "@/lib/http";
+import { sendLater, shopInbox } from "@/modules/email/send";
+import { orderPlacedEmails, orderStatusEmail } from "@/modules/email/templates";
 import { optionPrice, variantLabel } from "@/modules/products/helpers";
 import { getSettings } from "@/modules/settings/repository";
-import { adjustStock, stockOf } from "./repository";
+import { adjustStock, stockOf, toOrder } from "./repository";
 import { TAKES_STOCK, isOrderStatus } from "./status";
 import type { OrderItem } from "./types";
 import { parseOrderInput } from "./validation";
@@ -20,9 +22,10 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
   if (b.website) return { orderNo: "PS-1000", delivery: 0, total: 0 }; // hidden bot trap: look successful, save nothing
 
   const input = parseOrderInput(b);
-  const { name, phone, area, district, address, note, pay, trx, lines } = input;
+  const { name, phone, email, area, district, address, note, pay, trx, lines } = input;
   if (!name || !district || !address || !pay) throw bad("Please fill in all required fields");
   if (!phone) throw bad("Enter a valid mobile number like 01XXXXXXXXX");
+  if (!email) throw bad("Enter a valid email address – we send your order confirmation there");
   if (!lines.length) throw bad("Your cart is empty");
 
   const s = await getSettings();
@@ -65,10 +68,13 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
 
   const [{ id }] = await db
     .insert(orders)
-    .values({ orderNo: "", name, phone, area, district, address, note, items, delivery, total, pay, trx: pay === "cod" ? "" : trx, status: "pending" })
+    .values({ orderNo: "", name, phone, email, area, district, address, note, items, delivery, total, pay, trx: pay === "cod" ? "" : trx, status: "pending" })
     .returning({ id: orders.id });
   const orderNo = "PS-" + (1000 + id);
-  await db.update(orders).set({ orderNo }).where(eq(orders.id, id));
+  const [saved] = await db.update(orders).set({ orderNo }).where(eq(orders.id, id)).returning();
+  // Confirmation to the customer and an alert to the shop, sent after the response.
+  const mail = orderPlacedEmails(toOrder(saved), await shopInbox());
+  sendLater(mail.shop, mail.customer);
   return { orderNo, delivery, total };
 }
 
@@ -97,4 +103,9 @@ export async function changeOrderStatus(id: number, status: unknown): Promise<vo
     ...(delta ? items.map((i) => adjustStock(tx, i, delta * i.qty)) : []),
     tx.update(orders).set({ status }).where(eq(orders.id, id)),
   ]);
+  // Tell the customer, when the status really changed.
+  if (o.status !== status) {
+    const [row] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+    if (row) sendLater(orderStatusEmail(toOrder(row)));
+  }
 }

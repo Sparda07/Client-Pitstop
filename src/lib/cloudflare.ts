@@ -24,7 +24,7 @@ export async function getEnv(): Promise<CloudflareEnv> {
   return (await getContext()).env;
 }
 
-export type SecretName = "USERS" | "DATABASE_URL";
+export type SecretName = "USERS" | "DATABASE_URL" | "RESEND_API_KEY" | "EMAIL_FROM" | "SHOP_EMAIL";
 
 /**
  * A secret from the Cloudflare env (production: `wrangler secret put`), or else from `.env`.

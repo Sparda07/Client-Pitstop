@@ -24,6 +24,8 @@ export interface Order {
   orderNo: string;
   name: string;
   phone: string;
+  /** customer email for confirmations ("" on orders from before email was asked) */
+  email: string;
   area: DeliveryArea;
   district: string;
   address: string;

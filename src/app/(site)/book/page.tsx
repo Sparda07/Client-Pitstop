@@ -19,7 +19,7 @@ export default async function BookPage({ searchParams }: Props) {
   const services = SERVICES.filter((s) => !s.link);
   return (
     <>
-      <PageHeader title="Book a service" image="/images/service-repair.jpg" intro="Send your details and we will confirm on WhatsApp." />
+      <PageHeader title="Book a service" image="/images/service-repair.jpg" intro="Send your details and we will confirm by email." />
       <Section id="book" alt>
         <div className="grid grid-cols-[1fr_1.3fr] items-start gap-10 max-[900px]:grid-cols-1">
           <Reveal>

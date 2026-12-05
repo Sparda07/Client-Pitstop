@@ -12,14 +12,10 @@ export const takaAdmin = (p: number | string): string => (typeof p === "number" 
 /** "tel:+8801992855696" */
 export const tel = (n: string): string => "tel:" + n.replace(/[^\d+]/g, "");
 
-/** WhatsApp chat link to the shop with a pre-filled message. */
-export const wa = (text: string): string => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
-
-/** WhatsApp chat link to any number (01XXXXXXXXX, +880…, 880…); the shop's number when empty. */
-export function waTo(phone: string, text: string): string {
-  let digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("01")) digits = "88" + digits;
-  return `https://wa.me/${digits || SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+/** "mailto:" link with a subject and (optional) pre-filled text; to the shop's email unless `to` is given. */
+export function mailTo(subject: string, body = "", to: string = SITE.email): string {
+  const q = [`subject=${encodeURIComponent(subject)}`, ...(body ? [`body=${encodeURIComponent(body)}`] : [])].join("&");
+  return `mailto:${to}?${q}`;
 }
 
 /** "18,500 km" */

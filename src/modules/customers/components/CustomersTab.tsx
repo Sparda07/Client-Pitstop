@@ -52,10 +52,15 @@ export function CustomersTab({ toast }: { toast: Toast }) {
         <Panel title={c.name} onClose={() => setSel(null)} wide>
           <div className={info}>
             <p>
-              <a href={"tel:" + c.phone}>{c.phone}</a> ·{" "}
-              <a href={"https://wa.me/88" + c.phone} target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>
+              <a href={"tel:" + c.phone}>{c.phone}</a>
+              {c.email ? (
+                <>
+                  {" · "}
+                  <a href={"mailto:" + c.email} className="break-all">
+                    {c.email}
+                  </a>
+                </>
+              ) : null}
             </p>
             <p>
               {c.address}, {c.district} <small>({c.area === "dhaka" ? "Inside Dhaka" : "Outside Dhaka"})</small>

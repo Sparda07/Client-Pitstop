@@ -9,6 +9,12 @@ declare global {
     PHOTOS: R2Bucket;
     /** Admin logins, "name:password,name2:password2" (secret) */
     USERS: string;
+    /** Resend API key for sending email (secret) */
+    RESEND_API_KEY?: string;
+    /** sender, e.g. "PitStop 1216 <orders@your-domain.com>" */
+    EMAIL_FROM?: string;
+    /** where shop alerts go; defaults to SITE.formEmail */
+    SHOP_EMAIL?: string;
   }
 }
 

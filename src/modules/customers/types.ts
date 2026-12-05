@@ -3,6 +3,8 @@ import type { DeliveryArea, Order } from "@/modules/orders/types";
 /** A customer is everyone who ordered with the same mobile number. */
 export interface Customer {
   phone: string;
+  /** newest email given with an order ("" when none) */
+  email: string;
   /** name/address from the newest order */
   name: string;
   address: string;

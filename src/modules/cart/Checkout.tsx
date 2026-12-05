@@ -2,18 +2,19 @@
 
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { btn } from "@/components/site/styles";
-import { taka, wa } from "@/lib/format";
+import { SITE } from "@/config/site";
+import { mailTo, taka, tel } from "@/lib/format";
 import { useCart } from "./CartContext";
 import { cartBody, cartFooter, cartLink, cartRow, cartSum, cartTotalRow } from "./styles";
 
-const BLANK = { name: "", phone: "", area: "dhaka", district: "", address: "", note: "", pay: "cod", trx: "", website: "" };
+const BLANK = { name: "", phone: "", email: "", area: "dhaka", district: "", address: "", note: "", pay: "cod", trx: "", website: "" };
 type Fields = typeof BLANK;
 
 const fieldset = "grid gap-2 border border-line px-[.9rem] py-[.7rem]";
 const legend = "px-[.4rem] text-[.8rem] text-muted";
 const option = "flex cursor-pointer items-center gap-[.6rem] text-[.95rem] [&_input]:w-auto [&_span]:flex-1";
 
-const whatsappOrder = (lines: { name: string; qty: number }[]) => "Hi, I want to order:\n" + lines.map((l) => `${l.name} x${l.qty}`).join("\n");
+const emailOrder = (lines: { name: string; qty: number }[]) => mailTo("Order from the website", "Hi, I want to order:\n" + lines.map((l) => `${l.name} x${l.qty}`).join("\n"));
 
 class ServerError extends Error {}
 
@@ -37,8 +38,11 @@ export function Checkout() {
           <p className="mt-12 text-center text-muted">Online ordering is not available right now.</p>
         </div>
         <footer className={cartFooter}>
-          <a className={`${btn} w-full text-center`} target="_blank" rel="noopener noreferrer" href={wa(whatsappOrder(lines.map((l) => ({ name: l.name, qty: l.q }))))}>
-            Order on WhatsApp
+          <a className={`${btn} w-full text-center`} href={emailOrder(lines.map((l) => ({ name: l.name, qty: l.q })))}>
+            Order by email
+          </a>
+          <a className={cartLink + " text-center"} href={tel(SITE.phone1)}>
+            or call {SITE.phone1}
           </a>
         </footer>
       </>
@@ -75,11 +79,7 @@ export function Checkout() {
       } else {
         setErr(
           <>
-            Could not reach the shop. Please try again, or{" "}
-            <a target="_blank" rel="noopener noreferrer" href={wa(whatsappOrder(snapshot))}>
-              order on WhatsApp
-            </a>
-            .
+            Could not reach the shop. Please try again, <a href={emailOrder(snapshot)}>order by email</a> or call {SITE.phone1}.
           </>,
         );
       }
@@ -98,6 +98,10 @@ export function Checkout() {
           <label>
             Mobile number
             <input name="phone" type="tel" inputMode="tel" placeholder="01XXXXXXXXX" required autoComplete="tel" value={f.phone} onChange={set("phone")} />
+          </label>
+          <label>
+            Email
+            <input name="email" type="email" inputMode="email" placeholder="We send your order confirmation here" required autoComplete="email" value={f.email} onChange={set("email")} />
           </label>
           <fieldset className={fieldset}>
             <legend className={legend}>Delivery area</legend>

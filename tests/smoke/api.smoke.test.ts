@@ -18,7 +18,7 @@ let orderB = { id: 0, total: 0 };
 let supplierId = 0;
 
 const order = (items: unknown[], extra: Record<string, unknown> = {}) => ({
-  name: "Smoke Tester", phone, area: "dhaka", district: "Mirpur", address: "Road 1", note: "", pay: "cod", trx: "", website: "", items, ...extra,
+  name: "Smoke Tester", phone, email: "smoke@example.com", area: "dhaka", district: "Mirpur", address: "Road 1", note: "", pay: "cod", trx: "", website: "", items, ...extra,
 });
 const findOrderId = async (orderNo: string) => {
   const list = await api<any[]>("/api/orders", { cookie });

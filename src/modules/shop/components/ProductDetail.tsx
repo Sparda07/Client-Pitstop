@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { btn } from "@/components/site/styles";
-import { stockOf, taka, wa, type StockLevel } from "@/lib/format";
+import { stockOf, taka, type StockLevel } from "@/lib/format";
+import { EnquiryForm } from "@/modules/contact/components/EnquiryForm";
 import { useCart } from "@/modules/cart/CartContext";
 import type { PublicProduct } from "@/modules/products/types";
 
 const BADGE: Record<StockLevel, string> = { in: "bg-brand text-black", low: "bg-warn text-black", out: "bg-danger text-white" };
 
-/** Product page: big photo, options as buttons, price, stock and Add to cart (or WhatsApp for enquiry-only items). */
+/** Product page: big photo, options as buttons, price, stock and Add to cart (or an email enquiry form for items without a price). */
 export function ProductDetail({ p }: { p: PublicProduct }) {
   const { add } = useCart();
   const vs = p.variants || [];
@@ -73,9 +74,10 @@ export function ProductDetail({ p }: { p: PublicProduct }) {
             Add to cart
           </button>
         ) : (
-          <a className={`${btn} w-full max-w-[320px] text-center`} href={wa(msg)} target="_blank" rel="noopener noreferrer">
-            {p.category === "Bikes" ? "Enquire on WhatsApp" : "Order on WhatsApp"}
-          </a>
+          <div className="rounded-[16px] border border-line bg-panel p-5">
+            <p className="mb-3 text-[.9rem] text-soft">{p.category === "Bikes" ? "Ask about this bike" : "Ask for the price or order"} by email – we reply to your inbox.</p>
+            <EnquiryForm compact topic={`Product: ${name}`} defaultMessage={msg} submitLabel="Send enquiry" />
+          </div>
         )}
 
         {p.desc ? <p className="border-t border-line pt-5 leading-[1.7] whitespace-pre-line text-soft">{p.desc}</p> : null}

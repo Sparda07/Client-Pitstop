@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { BookButton } from "@/components/site/header/BookButton";
 import { SERVICES } from "@/config/site";
-import { wa } from "@/lib/format";
 import { servicesStats } from "../content";
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -56,14 +55,13 @@ export function ServicesHero() {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35, ease: EASE }} className="flex flex-wrap gap-3">
             <BookButton size="lg" label="Book a service" />
-            <a
-              href={wa("Hello PitStop 1216, I have a question about a service.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-[10px] border border-white/15 px-6 py-[.9rem] font-medium text-ink no-underline transition-colors hover:border-[#25D366] hover:text-[#25D366]"
+            <button
+              type="button"
+              onClick={() => document.getElementById("faq-title")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="inline-flex cursor-pointer items-center rounded-[10px] border border-white/15 bg-transparent px-6 py-[.9rem] font-sans text-[1rem] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
             >
-              Ask on WhatsApp
-            </a>
+              Ask a question
+            </button>
           </motion.div>
         </div>
 

@@ -4,7 +4,7 @@ import { orders, products, variants, type OrderRow } from "@/db/schema";
 import type { DeliveryArea, Order, OrderStatus, PayMethod } from "./types";
 
 export const toOrder = (r: OrderRow): Order => ({
-  id: r.id, orderNo: r.orderNo, name: r.name, phone: r.phone, area: r.area as DeliveryArea, district: r.district, address: r.address,
+  id: r.id, orderNo: r.orderNo, name: r.name, phone: r.phone, email: r.email, area: r.area as DeliveryArea, district: r.district, address: r.address,
   note: r.note, items: r.items ?? [], delivery: r.delivery, total: r.total, pay: r.pay as PayMethod, trx: r.trx,
   status: r.status as OrderStatus, created_at: r.createdAt,
 });

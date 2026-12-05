@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { parseOrderInput } from "@/modules/orders/validation";
 
-const base = { name: " Rahim ", phone: "+8801711111111", district: "Mirpur", address: "Road 1", pay: "cod" };
+const base = { name: " Rahim ", phone: "+8801711111111", email: " Rahim@Example.com ", district: "Mirpur", address: "Road 1", pay: "cod" };
 
 describe("parseOrderInput", () => {
   test("merges duplicate product/option lines", () => {
@@ -22,7 +22,7 @@ describe("parseOrderInput", () => {
   });
   test("cleans fields", () => {
     const o = parseOrderInput({ ...base, trx: " 9a7b6c ", pay: "paypal" });
-    expect(o).toMatchObject({ name: "Rahim", phone: "01711111111", trx: "9A7B6C", pay: "" });
+    expect(o).toMatchObject({ name: "Rahim", phone: "01711111111", email: "rahim@example.com", trx: "9A7B6C", pay: "" });
   });
   test("bad phone becomes empty", () => {
     expect(parseOrderInput({ ...base, phone: "123" }).phone).toBe("");

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { HttpError } from "@/lib/http";
-import { bikeWhatsAppText } from "@/modules/bikes/text";
+import { bikeEnquiryText, bikeEnquiryTopic } from "@/modules/bikes/text";
 import { parseBikeInput } from "@/modules/bikes/validation";
 
 const base = { title: " Yamaha R15 V3 ", price: "325000", odo: "18500.6" };
@@ -32,10 +32,11 @@ describe("parseBikeInput", () => {
   });
 });
 
-describe("bikeWhatsAppText", () => {
-  test("mentions the bike, price and link", () => {
-    expect(bikeWhatsAppText({ title: "Yamaha R15 V3", price: 325000, year: 2021 }, "https://site.test/bikes/7")).toBe(
-      "Hi, I'm interested in the used Yamaha R15 V3 (2021) listed for ৳3,25,000.\nhttps://site.test/bikes/7",
-    );
+describe("bike enquiry", () => {
+  const bike = { title: "Yamaha R15 V3", price: 325000, year: 2021 };
+  test("topic and message mention the bike and price", () => {
+    expect(bikeEnquiryTopic(bike)).toBe("Used bike: Yamaha R15 V3 (2021) – ৳3,25,000");
+    expect(bikeEnquiryText(bike)).toBe("Hi, I'm interested in the used Yamaha R15 V3 (2021) listed for ৳3,25,000. Is it still available?");
+    expect(bikeEnquiryTopic({ ...bike, year: null })).toBe("Used bike: Yamaha R15 V3 – ৳3,25,000");
   });
 });

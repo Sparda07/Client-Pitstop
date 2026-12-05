@@ -40,7 +40,7 @@ export function BikesBrowser({ bikes }: { bikes: UsedBike[] }) {
     return (
       <div className="rounded-[18px] border border-dashed border-line px-6 py-16 text-center">
         <p className="text-[1.2rem] font-normal">No bikes listed right now</p>
-        <p className="mt-2 text-muted">New arrivals come in often – check back soon or ask us on WhatsApp.</p>
+        <p className="mt-2 text-muted">New arrivals come in often – check back soon or send us a message from the Contact page.</p>
       </div>
     );
   }

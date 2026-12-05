@@ -3,14 +3,15 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Reveal } from "@/components/site/motion/Reveal";
-import { wa } from "@/lib/format";
+import { EnquiryForm } from "@/modules/contact/components/EnquiryForm";
 import { servicesFaq } from "../content";
 
-/** "Got a question?": a box that sends the question on WhatsApp, and common questions that open and close. */
+/** "Got a question?": a question box that turns into a short email form, and common questions that open and close. */
 export function ServicesFaq() {
   const faq = servicesFaq();
   const [open, setOpen] = useState(0);
   const [question, setQuestion] = useState("");
+  const [asking, setAsking] = useState(false);
   return (
     <section aria-labelledby="faq-title" className="grid grid-cols-[1fr_1.4fr] gap-14 px-[max(5vw,calc((100vw_-_1180px)/2))] py-24 max-[860px]:grid-cols-1 max-[860px]:gap-10 max-[560px]:py-16">
       <Reveal>
@@ -18,12 +19,17 @@ export function ServicesFaq() {
         <h2 id="faq-title" className="mt-2 text-[clamp(1.7rem,3.5vw,2.4rem)] tracking-[.03em] uppercase">
           Got a question?
         </h2>
-        <p className="mt-3 max-w-[38ch] text-soft">Maybe it is answered here. If not, type it below and send it to us on WhatsApp.</p>
+        <p className="mt-3 max-w-[38ch] text-soft">Maybe it is answered here. If not, type it below and we will answer by email.</p>
+        {asking ? (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-[16px] border border-line bg-panel p-5">
+            <EnquiryForm compact topic="Question about a service" defaultMessage={question.trim()} submitLabel="Send question" />
+          </motion.div>
+        ) : (
         <form
           className="mt-6 flex gap-2 rounded-[14px] border border-line bg-panel p-1.5 focus-within:border-brand/60"
           onSubmit={(e) => {
             e.preventDefault();
-            if (question.trim()) window.open(wa(question.trim()), "_blank", "noopener");
+            setAsking(true);
           }}
         >
           <input
@@ -31,12 +37,14 @@ export function ServicesFaq() {
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Type your question…"
             aria-label="Your question"
+            required
             className="flex-1 border-0 bg-transparent focus:outline-none"
           />
           <button type="submit" className="cursor-pointer rounded-[10px] border-0 bg-brand px-5 font-sans font-medium text-black transition-transform hover:-translate-y-px">
-            Send
+            Ask
           </button>
         </form>
+        )}
       </Reveal>
 
       <div className="grid content-start gap-3">

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { SITE } from "@/config/site";
-import { km, taka, tel, waTo } from "@/lib/format";
+import { km, taka, tel } from "@/lib/format";
+import { EnquiryForm } from "@/modules/contact/components/EnquiryForm";
 import type { UsedBike } from "../types";
-import { bikeWhatsAppText } from "../text";
+import { bikeEnquiryText, bikeEnquiryTopic } from "../text";
 import { BikeGallery } from "./BikeGallery";
 
 /** A bike's page: photos, price, ODO, specs, description and how to contact the seller. */
@@ -12,8 +12,6 @@ export function BikeDetail({ bike }: { bike: UsedBike }) {
   const sold = bike.status === "sold";
   const phone = bike.contactPhone || SITE.phone1;
   const seller = bike.contactName || SITE.name;
-  const [pageUrl, setPageUrl] = useState("");
-  useEffect(() => setPageUrl(window.location.href), []);
 
   const facts: [string, string][] = [
     ["Price", taka(bike.price)],
@@ -49,17 +47,13 @@ export function BikeDetail({ bike }: { bike: UsedBike }) {
             <p className="mt-1 text-[1.1rem] text-ink">{seller}</p>
             <p className="text-muted">{phone}</p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a
-                href={waTo(phone, bikeWhatsAppText(bike, pageUrl))}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#25D366] px-5 py-3 font-medium text-black no-underline transition-transform hover:-translate-y-px"
-              >
-                WhatsApp
-              </a>
               <a href={tel(phone)} className="inline-flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-brand px-5 py-3 font-medium text-black no-underline transition-transform hover:-translate-y-px">
                 Call now
               </a>
+            </div>
+            <div className="mt-5 border-t border-brand/20 pt-5">
+              <p className="mb-3 text-[.9rem] text-soft">Or ask by email – we reply to your inbox.</p>
+              <EnquiryForm compact topic={bikeEnquiryTopic(bike)} defaultMessage={bikeEnquiryText(bike)} submitLabel="Send enquiry" />
             </div>
           </div>
         ) : null}

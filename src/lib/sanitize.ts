@@ -28,3 +28,9 @@ export function normPhone(v: unknown): string {
   if (d.startsWith("880")) d = "0" + d.slice(3);
   return /^01[3-9]\d{8}$/.test(d) ? d : "";
 }
+
+/** Email address, trimmed and lower-cased. "" if it does not look like one (one line, no spaces, a dot in the domain). */
+export function normEmail(v: unknown): string {
+  const s = String(v ?? "").trim().toLowerCase();
+  return s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : "";
+}

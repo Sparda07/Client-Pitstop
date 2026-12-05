@@ -23,10 +23,15 @@ export function OrderCard({ o, onStatus }: { o: Order; onStatus: (o: Order, stat
         <div>
           <b>{o.name}</b>
           <p>
-            <a href={"tel:" + o.phone}>{o.phone}</a> ·{" "}
-            <a href={"https://wa.me/88" + o.phone} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
+            <a href={"tel:" + o.phone}>{o.phone}</a>
+            {o.email ? (
+              <>
+                {" · "}
+                <a href={"mailto:" + o.email} className="break-all">
+                  {o.email}
+                </a>
+              </>
+            ) : null}
           </p>
           <p>
             {o.address}, {o.district} <small>({o.area === "dhaka" ? "Inside Dhaka" : "Outside Dhaka"})</small>

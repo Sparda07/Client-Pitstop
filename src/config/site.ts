@@ -10,8 +10,6 @@ export interface SiteInfo {
   tagline: string;
   phone1: string;
   phone2: string;
-  /** digits only, country code first */
-  whatsapp: string;
   email: string;
   /** contact-form messages are sent to this email */
   formEmail: string;
@@ -51,7 +49,6 @@ export const SITE: SiteInfo = {
   tagline: "Motorcycle Service Point",
   phone1: "+880 1992 855 696",
   phone2: "+880 1621 809 130",
-  whatsapp: "8801992855696", // digits only, country code first
   email: "pitstop1216r@gmail.com",
   formEmail: "pitstop1216r@gmail.com", // contact-form messages are sent to this email
   address: "Abu bakkar madrasa road, 60ft Pirerbag, Chapra Masjid' Mirpur 2, Dhaka 1216",

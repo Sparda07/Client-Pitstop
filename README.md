@@ -36,7 +36,8 @@ src/
     admin/        Admin shell: login, header, tabs, API client, print pages
     auth/         Admin login sessions
     cart/         Cart, checkout and "order placed" drawer
-    contact/      Booking + contact forms (emailed via formsubmit.co)
+    contact/      Booking, contact and enquiry forms (POST to /api/bookings and /api/contact)
+    email/        Email templates + sending through Resend
     customers/    Customers built from orders
     home/         Sections of the public home page
     media/        Product photos (R2)
@@ -87,6 +88,14 @@ USERS=admin:admin123
 DATABASE_URL=postgresql://postgres.xgvwydspvoficrhvidst:YOUR-PASSWORD@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require
 ```
 
+Emails (optional locally; without them the site works and just logs "email skipped"):
+
+```
+RESEND_API_KEY=re_...
+EMAIL_FROM="PitStop 1216 <orders@your-domain.com>"
+SHOP_EMAIL=pitstop1216r@gmail.com   # where new orders, bookings and messages go (default: SITE.formEmail)
+```
+
 To work on the local test database instead, swap in the commented `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:54322/postgres` line.
 
 Local test database, first run: `npm run db:local` in one terminal, then `npm run db:migrate` and `npm run db:seed`, then `npm run dev`.
@@ -97,5 +106,10 @@ Stop the local database with Ctrl+C. If it ever refuses to start, delete the `.p
 - `DATABASE_URL` is the Supabase **transaction pooler** URL (Supabase dashboard > Connect > Transaction pooler, port 6543)
   with `?sslmode=require` at the end. Save it once with `npx wrangler secret put DATABASE_URL`.
 - Run `npm run db:migrate` with that URL (`DATABASE_URL=... npm run db:migrate`) after adding a migration, before deploying.
+- Emails go through [Resend](https://resend.com): add the shop's domain there (it shows the DNS records to add),
+  create an API key, then set `RESEND_API_KEY`, `EMAIL_FROM` and (optionally) `SHOP_EMAIL` as secrets
+  (`npx wrangler secret put RESEND_API_KEY` …, and in Vercel > Settings > Environment Variables).
+  Customers get an email when they order, book or send a message, and when an order is confirmed, shipped,
+  delivered or cancelled; the shop gets every new order, booking and message, and can reply straight to the customer.
 - Row Level Security is on for every table with no policies, so the Supabase Data API cannot read anything.
   The site connects as the database owner and is not affected.

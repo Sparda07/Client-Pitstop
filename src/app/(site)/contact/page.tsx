@@ -6,7 +6,7 @@ import { ContactDetails } from "@/modules/contact/components/ContactDetails";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Call, WhatsApp, email or visit PitStop 1216 in Mirpur, Dhaka.",
+  description: "Call, email or visit PitStop 1216 in Mirpur, Dhaka.",
 };
 
 export default function ContactPage() {

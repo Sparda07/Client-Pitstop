@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { addBtn } from "@/components/site/styles";
-import { stockOf, taka, wa, type StockLevel } from "@/lib/format";
+import { mailTo, stockOf, taka, type StockLevel } from "@/lib/format";
 import type { PublicProduct } from "@/modules/products/types";
 
 const BADGE: Record<StockLevel, string> = { in: "bg-brand", low: "bg-warn", out: "bg-danger text-white" };
@@ -76,9 +76,15 @@ export function ProductCard({ p, add }: { p: PublicProduct; add: (productId: num
               Add to cart
             </button>
           ) : (
-            <a className={button} href={wa(msg)} target="_blank" rel="noopener noreferrer">
-              {bike ? "Enquire" : "Order"}
-            </a>
+            p.id ? (
+              <Link className={button} href={`/products/${p.id}`}>
+                {bike ? "Enquire" : "Order"}
+              </Link>
+            ) : (
+              <a className={button} href={mailTo(`Product: ${name}`, msg)}>
+                {bike ? "Enquire" : "Order"}
+              </a>
+            )
           )}
         </div>
       </div>

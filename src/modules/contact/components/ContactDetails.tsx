@@ -1,12 +1,11 @@
-import { btn } from "@/components/site/styles";
 import { SITE } from "@/config/site";
-import { tel, wa } from "@/lib/format";
+import { tel } from "@/lib/format";
 import { ContactForm } from "@/modules/contact/components/ContactForm";
 
 const card = "flex flex-col border-l-2 border-brand bg-panel px-[1.2rem] py-4 [&_a]:no-underline [&_span]:no-underline";
 const title = "text-[.85rem] text-brand";
 
-/** Call / email / visit cards, WhatsApp button and the message form. */
+/** Call / email / visit cards and the message form (emailed to the shop). */
 export function ContactDetails() {
   return (
     <div className="grid grid-cols-[1fr_1.2fr] items-start gap-12 max-[900px]:grid-cols-1">
@@ -26,9 +25,6 @@ export function ContactDetails() {
           {SITE.locationNote && <span className="font-bn font-normal">{SITE.locationNote}</span>}
           <span>{SITE.hours}</span>
         </div>
-        <a className={`${btn} justify-self-start`} href={wa("Hello PitStop 1216, I have a question.")} target="_blank" rel="noopener noreferrer">
-          Chat on WhatsApp
-        </a>
       </div>
       <ContactForm />
     </div>

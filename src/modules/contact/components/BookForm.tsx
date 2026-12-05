@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { btn, formMsg } from "@/components/site/styles";
 import { SITE } from "@/config/site";
-import { sendForm } from "../formsubmit";
+import { postForm } from "../post";
 
 /** Fields in this form sit on the grey section, so inputs and selects get a black background. */
 const dark = "bg-page";
 
-/** "Book a service" form: emailed to the shop. */
+/** "Book a service" form: emailed to the shop, with a confirmation to the customer. */
 /** `defaultService` pre-selects a service (e.g. from the "Book" button on a service card). */
 export function BookForm({ services, defaultService = "" }: { services: string[]; defaultService?: string }) {
   const [busy, setBusy] = useState(false);
@@ -20,11 +20,11 @@ export function BookForm({ services, defaultService = "" }: { services: string[]
     setBusy(true);
     setMessage("");
     try {
-      await sendForm(form);
+      await postForm("/api/bookings", form);
       form.reset();
-      setMessage("Thanks! Your booking request was sent. We’ll contact you to confirm.");
-    } catch {
-      setMessage(`Could not send your request. Please call ${SITE.phone1} to book.`);
+      setMessage("Thanks! Your booking request was sent – check your email for a copy. We’ll contact you to confirm.");
+    } catch (err) {
+      setMessage(err instanceof Error && err.message !== "Not sent" && err.message !== "Failed to fetch" ? err.message : `Could not send your request. Please call ${SITE.phone1} to book.`);
     } finally {
       setBusy(false);
     }
@@ -32,10 +32,8 @@ export function BookForm({ services, defaultService = "" }: { services: string[]
 
   return (
     <form className="m-auto grid max-w-[520px] gap-4" onSubmit={submit}>
-      <input type="hidden" name="_subject" value="New service booking from PitStop 1216 website" />
-      <input type="hidden" name="_captcha" value="false" />
       {/* Spam honeypot: leave this field empty */}
-      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
       <label>
         Your name
         <input name="name" autoComplete="name" required className={dark} />
@@ -43,6 +41,10 @@ export function BookForm({ services, defaultService = "" }: { services: string[]
       <label>
         Phone number
         <input name="phone" type="tel" autoComplete="tel" required className={dark} />
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" autoComplete="email" required placeholder="We send your confirmation here" className={dark} />
       </label>
       <label>
         Bike make &amp; model

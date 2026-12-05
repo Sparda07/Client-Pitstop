@@ -51,6 +51,7 @@ export const orders = pgTable("orders", {
   orderNo: text("order_no").notNull().default(""),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
+  email: text("email").notNull().default(""),
   area: text("area").notNull(),
   district: text("district").notNull(),
   address: text("address").notNull(),

@@ -1,4 +1,4 @@
-import { clean, normPhone, toId } from "@/lib/sanitize";
+import { clean, normEmail, normPhone, toId } from "@/lib/sanitize";
 import type { DeliveryArea, PayMethod } from "./types";
 
 /** One requested cart line: product id, option id (0 = none), quantity. */
@@ -12,6 +12,8 @@ export interface OrderInput {
   name: string;
   /** "" when not a valid Bangladesh mobile number */
   phone: string;
+  /** "" when not a valid email address */
+  email: string;
   area: DeliveryArea;
   district: string;
   address: string;
@@ -36,6 +38,7 @@ export function parseOrderInput(b: Record<string, unknown>): OrderInput {
   return {
     name: clean(b.name, 80),
     phone: normPhone(b.phone),
+    email: normEmail(b.email),
     area: b.area === "outside" ? "outside" : "dhaka",
     district: clean(b.district, 80),
     address: clean(b.address, 300),

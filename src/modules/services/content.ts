@@ -34,7 +34,7 @@ export function servicesStats(): { value: string; label: string; sub?: string }[
 
 /** "How it works" steps. */
 export const STEPS = [
-  { title: "Book", text: "Use the booking form or WhatsApp and tell us your bike and what it needs." },
+  { title: "Book", text: "Use the booking form and tell us your bike and what it needs." },
   { title: "Bring your bike", text: `Come to the workshop at a time that suits you – ${SITE.hours.split(" · ")[0]}.` },
   { title: "We check & quote", text: "Our mechanics check the bike and explain the work and the price before they start." },
   { title: "Ride away", text: "Most jobs are done the same day – pick up your bike and get back on the road." },
@@ -49,7 +49,7 @@ export function servicesFaq(): { q: string; a: string }[] {
   const genuine = TRUST.find((t) => t.icon === "shield");
   const quick = TRUST.find((t) => t.icon === "clock");
   return [
-    { q: "How do I book a service?", a: "Fill in the booking form on this site or message us on WhatsApp. We confirm your booking on WhatsApp." },
+    { q: "How do I book a service?", a: "Fill in the booking form on this site or call us. We email you a confirmation and contact you to fix the time." },
     { q: "How much does a service cost?", a: `${priced}.${onRequest.length ? ` Prices for ${onRequest.join(" and ")} are given on request, after we see the bike.` : ""}` },
     ...(quick ? [{ q: "How long will it take?", a: `${quick.d}. If a part has to be ordered, we tell you before we start.` }] : []),
     ...(genuine ? [{ q: "Do you use genuine parts?", a: `${genuine.d}.` }] : []),
