@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SITE } from "@/config/site";
 import { tel } from "@/lib/format";
 
@@ -23,10 +24,10 @@ export function Footer() {
         </div>
         <div>
           <h4 className={heading}>Quick links</h4>
-          <p className={line}><a className={link} href="#services">Services</a></p>
-          <p className={line}><a className={link} href="#shop">Products</a></p>
-          <p className={line}><a className={link} href="#about">About us</a></p>
-          <p className={line}><a className={link} href="#book">Book a service</a></p>
+          <p className={line}><Link className={link} href="/services">Services</Link></p>
+          <p className={line}><Link className={link} href="/products">Products</Link></p>
+          <p className={line}><Link className={link} href="/about">About us</Link></p>
+          <p className={line}><Link className={link} href="/book">Book a service</Link></p>
         </div>
       </div>
       <p className="mt-10 text-center text-[.8rem] text-muted">

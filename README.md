@@ -12,6 +12,19 @@ Data lives in PostgreSQL on Supabase, product photos in Cloudflare R2. The site 
 | Site photos / logo | `public/images/…`, `public/logo.png` |
 | Products + options, stock, orders, customers, suppliers, purchases, profit, delivery charge, bKash/Nagad | `/admin` (no code) |
 
+## Pages
+
+| URL | Page | Main files |
+|---|---|---|
+| `/` | Home: hero, offers & updates banners, short "Why choose us" | `src/modules/home/components/` |
+| `/services` | Services with prices | `src/modules/services/` |
+| `/products`, `/products/<id>` | Shop and product pages | `src/modules/shop/` |
+| `/about` | About us, why choose us, our work | `src/modules/about/` |
+| `/contact` | Contact details and message form | `src/modules/contact/` |
+| `/book` | Booking form (`/book?service=…` pre-selects a service) | `src/modules/contact/components/BookForm.tsx` |
+
+Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`.
+
 ## Folder map
 
 ```

@@ -8,8 +8,3 @@ export function Section({ id, alt = false, children }: { id: string; alt?: boole
     </section>
   );
 }
-
-/** Grey intro line under a section heading. */
-export function Lead({ children }: { children: ReactNode }) {
-  return <p className="mx-auto -mt-4 mb-8 max-w-[56ch] text-center text-muted">{children}</p>;
-}

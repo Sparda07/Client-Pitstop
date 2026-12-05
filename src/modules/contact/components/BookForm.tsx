@@ -9,7 +9,8 @@ import { sendForm } from "../formsubmit";
 const dark = "bg-page";
 
 /** "Book a service" form: emailed to the shop. */
-export function BookForm({ services }: { services: string[] }) {
+/** `defaultService` pre-selects a service (e.g. from the "Book" button on a service card). */
+export function BookForm({ services, defaultService = "" }: { services: string[]; defaultService?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -49,7 +50,7 @@ export function BookForm({ services }: { services: string[] }) {
       </label>
       <label>
         Service
-        <select name="service" required defaultValue="" className={dark}>
+        <select name="service" required defaultValue={services.includes(defaultService) ? defaultService : ""} className={dark}>
           <option value="" disabled>
             Choose a service
           </option>

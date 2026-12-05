@@ -120,6 +120,15 @@
 @keyframes fade {
   from { opacity: 0; }
 }
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes floaty {
+  50% { transform: translateY(-10px); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
 @keyframes slidein {
   from { transform: translateX(30px); opacity: 0; }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { addBtn } from "@/components/site/styles";
 import { stockOf, taka, wa, type StockLevel } from "@/lib/format";
@@ -29,7 +30,8 @@ export function ProductCard({ p, add }: { p: PublicProduct; add: (productId: num
       tabIndex={0}
       className="group flex flex-col overflow-hidden border border-line bg-page [transition:transform_.25s_ease,border-color_.25s_ease,box-shadow_.25s_ease] hover:border-brand hover:[transform:translateY(-6px)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.35)] focus-within:border-brand focus-within:[transform:translateY(-6px)] focus-within:shadow-[0_14px_34px_rgba(0,0,0,0.35)] motion-reduce:[transition:none] motion-reduce:hover:[transform:none] motion-reduce:focus-within:[transform:none]"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-raised">
+      {/* Picture and name open the product page (sample products without an id have none). */}
+      <Thumb href={p.id ? `/products/${p.id}` : undefined}>
         {img ? (
           <img
             src={img}
@@ -39,11 +41,17 @@ export function ProductCard({ p, add }: { p: PublicProduct; add: (productId: num
           />
         ) : null}
         <span className={`absolute top-[.8rem] left-0 px-[.7rem] py-[.1rem] text-[.75rem] font-medium text-black ${BADGE[st.cls]}`}>{st.text}</span>
-      </div>
+      </Thumb>
       <div className="flex flex-1 flex-col gap-[.2rem] p-4">
         <small className="text-[.8rem] text-muted">{p.category}</small>
         <h3 className={`text-[1.1rem] font-normal ${lift} group-hover:[transform:translateX(3px)] group-hover:text-brand group-focus-within:[transform:translateX(3px)] group-focus-within:text-brand motion-reduce:[transition:none]`}>
-          {p.name}
+          {p.id ? (
+            <Link href={`/products/${p.id}`} className="no-underline">
+              {p.name}
+            </Link>
+          ) : (
+            p.name
+          )}
         </h3>
         {p.desc ? <p className={`mt-[.3rem] text-[.85rem] leading-[1.5] text-muted ${lift}`}>{p.desc}</p> : null}
         {vs.length > 0 && v && (
@@ -75,5 +83,17 @@ export function ProductCard({ p, add }: { p: PublicProduct; add: (productId: num
         </div>
       </div>
     </article>
+  );
+}
+
+/** Picture area of the card; a link to the product page when `href` is set. */
+function Thumb({ href, children }: { href?: string; children: React.ReactNode }) {
+  const cls = "relative block aspect-[4/3] overflow-hidden bg-raised";
+  return href ? (
+    <Link href={href} className={cls} tabIndex={-1}>
+      {children}
+    </Link>
+  ) : (
+    <div className={cls}>{children}</div>
   );
 }

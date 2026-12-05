@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { Section } from "@/components/site/Section";
 import { btn } from "@/components/site/styles";
@@ -5,12 +6,12 @@ import { btn } from "@/components/site/styles";
 const para = "mb-4 text-soft";
 const tick = "before:mr-[.7rem] before:text-brand before:content-['✓']";
 
-export function About() {
+export function AboutIntro() {
   return (
     <Section id="about">
       <div className="grid grid-cols-[1.1fr_1fr] items-center gap-16 max-[900px]:grid-cols-1">
         <div>
-          <SectionHeading left>About us</SectionHeading>
+          <SectionHeading left>Who we are</SectionHeading>
           <p className={para}>
             PitStop 1216 is a motorcycle service point in Dhaka. We look after your bike from regular servicing to repairs and upgrades, and we stock
             accessories, riding gear and parts so you can find everything in one place.
@@ -21,9 +22,9 @@ export function About() {
             <li className={tick}>Modification &amp; upgrade</li>
             <li className={tick}>Accessories, wash &amp; detailing</li>
           </ul>
-          <a className={btn} href="#contact">
+          <Link className={btn} href="/contact">
             Talk to us
-          </a>
+          </Link>
         </div>
         <img className="aspect-[4/3] w-full border border-line object-cover" src="/images/about.jpg" alt="Motorcycle engine opened for service" />
       </div>

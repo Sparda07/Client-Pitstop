@@ -1,12 +1,12 @@
 "use client";
 
 import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useActiveSection } from "@/hooks/useActiveSection";
 import { useScrolled } from "@/hooks/useScrolled";
 import { BookButton } from "./BookButton";
 import { DesktopNav } from "./DesktopNav";
-import { NAV_IDS } from "./links";
 import { MenuButton, MobileMenu } from "./MobileMenu";
 
 /**
@@ -16,9 +16,12 @@ import { MenuButton, MobileMenu } from "./MobileMenu";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(24);
-  const active = useActiveSection(NAV_IDS);
+  const path = usePathname();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
+
+  // Going to another page closes the phone menu.
+  useEffect(() => setOpen(false), [path]);
 
   // The open phone menu closes on Escape, or when the visitor scrolls the page on.
   // (Locking the page scroll instead makes mobile browsers jump.)
@@ -46,15 +49,15 @@ export function SiteHeader() {
               : "top-0 right-0 left-0 h-full rounded-none border-transparent border-b-line bg-black/45 px-[5vw]"
           }`}
         >
-          <a href="#home" className="shrink-0" aria-label="PitStop 1216 – home">
+          <Link href="/" className="shrink-0" aria-label="PitStop 1216 – home">
             <img
               src="/logo.png"
               alt="PitStop 1216"
               className={`block transition-[height] duration-500 ${scrolled ? "h-8 max-[560px]:h-[26px]" : "h-10 max-[900px]:h-8 max-[560px]:h-[26px]"}`}
             />
-          </a>
+          </Link>
           <nav className="flex items-center gap-3" aria-label="Main">
-            <DesktopNav active={active} />
+            <DesktopNav path={path} />
             <BookButton className="max-[900px]:hidden" />
             <MenuButton open={open} onToggle={() => setOpen(!open)} />
           </nav>
@@ -64,7 +67,7 @@ export function SiteHeader() {
             className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-brand/60 via-brand to-[#ffe27a] transition-opacity duration-300 ${scrolled ? "opacity-100" : "opacity-0"}`}
           />
         </div>
-        <MobileMenu open={open} active={active} floating={scrolled} onClose={() => setOpen(false)} />
+        <MobileMenu open={open} path={path} floating={scrolled} onClose={() => setOpen(false)} />
       </header>
     </MotionConfig>
   );

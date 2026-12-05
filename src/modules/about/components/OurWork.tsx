@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { Section } from "@/components/site/Section";
 import { GALLERY } from "@/config/site";
 
-export function Gallery() {
+export function OurWork() {
   return (
     <Section id="gallery">
       <SectionHeading>Our work</SectionHeading>

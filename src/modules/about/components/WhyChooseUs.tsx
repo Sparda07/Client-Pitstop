@@ -3,7 +3,7 @@ import { Section } from "@/components/site/Section";
 import { TrustIcon } from "@/components/site/TrustIcon";
 import { TRUST } from "@/config/site";
 
-export function Why() {
+export function WhyChooseUs() {
   return (
     <Section id="why" alt>
       <SectionHeading>Why choose us</SectionHeading>

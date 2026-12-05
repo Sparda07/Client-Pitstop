@@ -61,7 +61,7 @@ export const SITE: SiteInfo = {
 export const SERVICES: Service[] = [
   { name: "Bike service & repair", price: 500, note: "Oil change, brakes, chain, engine work and full checkups", img: "/images/service-repair.jpg" },
   { name: "Modification & upgrade", price: "On request", note: "Lights, exhaust, handlebars, performance upgrades", img: "/images/service-modify.jpg" },
-  { name: "Accessories", price: "See shop", note: "Helmets, gloves, bags, parts and more", img: "/images/service-accessories.jpg", link: "#shop" },
+  { name: "Accessories", price: "See shop", note: "Helmets, gloves, bags, parts and more", img: "/images/service-accessories.jpg", link: "/products" },
   { name: "Wash & detailing", price: 50, note: "Foam wash, polish and protective coating", img: "/images/service-wash.jpg" },
 ];
 
@@ -78,6 +78,32 @@ export const TRUST: TrustItem[] = [
   { icon: "wrench", t: "Expert mechanics", d: "Experienced, trusted technicians" },
   { icon: "tag", t: "Fair prices", d: "Clear prices, no hidden charges" },
   { icon: "clock", t: "Quick service", d: "Most jobs done the same day" },
+];
+
+/* ===== HOME PAGE MARKETING =====
+   Big sliding banners at the top of the home page, and the two smaller promo tiles next to them.
+   Replace the pictures, words and links with your own offers and campaigns. */
+export interface Banner {
+  title: string;
+  text: string;
+  /** button text */
+  cta: string;
+  /** where the button goes, e.g. "/book" or "/products" */
+  href: string;
+  img: string;
+  /** small label above the title, e.g. "New" or "Service" */
+  tag?: string;
+}
+
+export const BANNERS: Banner[] = [
+  { tag: "Service", title: "Bike service & repair", text: "Oil change, brakes, chain, engine work and full checkups – from ৳500.", cta: "Book now", href: "/book?service=Bike%20service%20%26%20repair", img: "/images/service-repair.jpg" },
+  { tag: "Upgrade", title: "Modification & upgrade", text: "Lights, exhaust, handlebars and performance upgrades for your bike.", cta: "Plan your upgrade", href: "/book?service=Modification%20%26%20upgrade", img: "/images/service-modify.jpg" },
+  { tag: "Detailing", title: "Wash & detailing", text: "Foam wash, polish and protective coating – from ৳50.", cta: "Book a wash", href: "/book?service=Wash%20%26%20detailing", img: "/images/service-wash.jpg" },
+];
+
+export const PROMOS: Banner[] = [
+  { tag: "Shop", title: "Helmets, gloves & riding gear", text: "Genuine gear and parts in stock.", cta: "Shop now", href: "/products", img: "/images/service-accessories.jpg" },
+  { tag: "Our work", title: "From clutch to brakes", text: "See the jobs our mechanics do every day.", cta: "See our work", href: "/about", img: "/images/work-clutch.jpg" },
 ];
 
 // Shown only if the database cannot be reached.
