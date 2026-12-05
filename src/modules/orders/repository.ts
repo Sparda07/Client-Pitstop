@@ -15,6 +15,12 @@ export async function listOrders(db: Conn, limit?: number): Promise<Order[]> {
   return (await (limit ? q.limit(limit) : q)).map(toOrder);
 }
 
+/** One order, or null. */
+export async function getOrder(db: Conn, id: number): Promise<Order | null> {
+  const [r] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
+  return r ? toOrder(r) : null;
+}
+
 /** Statement that adds `delta` to the stock of a product, or of its option when `variantId` is set. */
 export const adjustStock = (db: Conn, item: { id: number; variantId: number }, delta: number) =>
   item.variantId
