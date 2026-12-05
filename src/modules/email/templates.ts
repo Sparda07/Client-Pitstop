@@ -1,7 +1,9 @@
 // The emails the site sends. Each one has an HTML version (shop colours) and a plain-text version.
 // Everything a customer typed is escaped before it goes into the HTML.
 import { SITE } from "@/config/site";
+import { formatLong } from "@/lib/calendar";
 import { taka } from "@/lib/format";
+import type { Booking } from "@/modules/bookings/types";
 import { PAY_LABEL } from "@/modules/orders/status";
 import type { Order } from "@/modules/orders/types";
 
@@ -117,6 +119,23 @@ export function bookingEmails(b: BookingRequest, shopEmail: string): { customer:
     customer: build(b.email, `Booking request received – ${b.service}`, "We got your booking request", "Thanks! We will contact you to confirm the day and time.", rows, `Opening hours: ${SITE.hours}.`),
     shop: build(shopEmail, `New booking: ${b.service} – ${b.name}`, "New service booking", `${b.name} booked a service on the website.`, [...rows, ["Email", b.email]], "Reply to this email to answer the customer.", b.email),
   };
+}
+
+/** The shop confirmed a booking: tell the customer. */
+export function bookingConfirmedEmail(b: Booking): Email {
+  const when = b.date ? `We expect you on ${formatLong(b.date)}.` : "We will call you to fix the day.";
+  return build(
+    b.email,
+    `Your booking is confirmed – ${b.service}`,
+    "Your booking is confirmed",
+    `Thanks, ${b.name.split(" ")[0] || b.name}! ${when}`,
+    [
+      ["Service", b.service],
+      ["Bike", b.bike],
+      ["Day", b.date ? formatLong(b.date) : "To be fixed by phone"],
+    ],
+    `Opening hours: ${SITE.hours}. Need to change it? Call ${SITE.phone1}.`,
+  );
 }
 
 export interface Message {

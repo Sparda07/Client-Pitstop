@@ -122,9 +122,26 @@ export const usedBikes = pgTable("used_bikes", {
   createdAt: createdAt(),
 }).enableRLS();
 
+/** Service bookings from the website's booking form. */
+export const bookings = pgTable("bookings", {
+  id: id(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email").notNull().default(""),
+  bike: text("bike").notNull().default(""),
+  service: text("service").notNull(),
+  /** preferred day "YYYY-MM-DD", "" = any day */
+  date: text("date").notNull().default(""),
+  details: text("details").notNull().default(""),
+  /** new | confirmed | done | cancelled */
+  status: text("status").notNull().default("new"),
+  createdAt: createdAt(),
+}).enableRLS();
+
 export type ProductRow = typeof products.$inferSelect;
 export type VariantRow = typeof variants.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 export type SupplierRow = typeof suppliers.$inferSelect;
 export type PurchaseRow = typeof purchases.$inferSelect;
 export type UsedBikeRow = typeof usedBikes.$inferSelect;
+export type BookingRow = typeof bookings.$inferSelect;

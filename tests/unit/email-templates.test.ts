@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bookingEmails, messageEmails, orderPlacedEmails, orderStatusEmail } from "@/modules/email/templates";
+import { bookingConfirmedEmail, bookingEmails, messageEmails, orderPlacedEmails, orderStatusEmail } from "@/modules/email/templates";
 import type { Order } from "@/modules/orders/types";
 
 const order: Order = {
@@ -44,5 +44,18 @@ describe("booking and message emails", () => {
     expect(shop.subject).toBe("Used bike: Yamaha R15 V3 – from Sara");
     expect(shop.text).toContain("Is it still available?");
     expect(customer.to).toBe("sara@example.com");
+  });
+});
+
+describe("booking confirmed email", () => {
+  const b = { id: 1, status: "confirmed" as const, created_at: "2026-12-05 10:00:00", name: "Karim", phone: "01822222222", email: "karim@example.com", bike: "R15", service: "Wash & detailing", date: "2099-01-08", details: "" };
+  test("names the service and the day", () => {
+    const m = bookingConfirmedEmail(b);
+    expect(m.subject).toBe("Your booking is confirmed – Wash & detailing");
+    expect(m.to).toBe("karim@example.com");
+    expect(m.text).toContain("Thu, 8 Jan 2099");
+  });
+  test("no date: we call to fix the day", () => {
+    expect(bookingConfirmedEmail({ ...b, date: "" }).text).toContain("We will call you to fix the day");
   });
 });
