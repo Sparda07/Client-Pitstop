@@ -14,6 +14,14 @@ export interface Email {
   text: string;
   /** where a reply goes (the customer, on emails to the shop) */
   replyTo?: string;
+  /** files to attach, made only when the email is sent (e.g. the invoice PDF) */
+  attach?: () => Promise<Attachment[]>;
+}
+
+export interface Attachment {
+  filename: string;
+  /** base64 */
+  content: string;
 }
 
 type Row = [label: string, value: string];

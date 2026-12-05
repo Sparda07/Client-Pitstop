@@ -16,5 +16,5 @@ export async function GET(req: NextRequest) {
 export async function POST(req: Request) {
   const b = await readJson(req);
   if (!b) return json({ error: "Bad request" }, 400);
-  return handle(async () => json(await placeOrder(b)));
+  return handle(async () => json(await placeOrder(b, new URL(req.url).origin)));
 }

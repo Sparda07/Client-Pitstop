@@ -3,22 +3,27 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb, runBatch } from "@/db/client";
 import { orders, products, variants } from "@/db/schema";
 import { HttpError } from "@/lib/http";
-import { sendLater, shopInbox } from "@/modules/email/send";
-import { orderPlacedEmails, orderStatusEmail } from "@/modules/email/templates";
+import { sendLater, shopInbox, toBase64 } from "@/modules/email/send";
+import { orderPlacedEmails, orderStatusEmail, type Email } from "@/modules/email/templates";
+import { invoicePdfFor } from "@/modules/invoices/pdf";
 import { optionPrice, variantLabel } from "@/modules/products/helpers";
 import { getSettings } from "@/modules/settings/repository";
 import { adjustStock, stockOf, toOrder } from "./repository";
 import { TAKES_STOCK, isOrderStatus } from "./status";
-import type { OrderItem } from "./types";
+import type { Order, OrderItem } from "./types";
 import { parseOrderInput } from "./validation";
 
 const bad = (message: string) => new HttpError(400, message);
+
+/** Adds the order's invoice PDF to an email (made when the email is sent; needs the site's origin for the font). */
+const withInvoice = (m: Email, o: Order, origin: string): Email =>
+  origin ? { ...m, attach: async () => [{ filename: `Invoice-${o.orderNo}.pdf`, content: toBase64(await invoicePdfFor(o, origin)) }] } : m;
 
 /**
  * Places an order from the public checkout.
  * Prices, stock and delivery are always read from the database, never trusted from the browser.
  */
-export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo: string; delivery: number; total: number }> {
+export async function placeOrder(b: Record<string, unknown>, origin = ""): Promise<{ orderNo: string; delivery: number; total: number }> {
   if (b.website) return { orderNo: "PS-1000", delivery: 0, total: 0 }; // hidden bot trap: look successful, save nothing
 
   const input = parseOrderInput(b);
@@ -73,8 +78,9 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
   const orderNo = "PS-" + (1000 + id);
   const [saved] = await db.update(orders).set({ orderNo }).where(eq(orders.id, id)).returning();
   // Confirmation to the customer and an alert to the shop, sent after the response.
-  const mail = orderPlacedEmails(toOrder(saved), await shopInbox());
-  sendLater(mail.shop, mail.customer);
+  const placed = toOrder(saved);
+  const mail = orderPlacedEmails(placed, await shopInbox());
+  sendLater(mail.shop, withInvoice(mail.customer, placed, origin));
   return { orderNo, delivery, total };
 }
 
@@ -82,7 +88,7 @@ export async function placeOrder(b: Record<string, unknown>): Promise<{ orderNo:
  * Admin changes an order's status. Moving INTO confirmed/shipped/delivered takes the items out of stock;
  * moving back OUT (e.g. cancelled) puts them back.
  */
-export async function changeOrderStatus(id: number, status: unknown): Promise<void> {
+export async function changeOrderStatus(id: number, status: unknown, origin = ""): Promise<void> {
   if (!isOrderStatus(status)) throw bad("Unknown status");
   const db = await getDb();
   const [o] = await db.select({ status: orders.status, items: orders.items }).from(orders).where(eq(orders.id, id)).limit(1);
@@ -106,6 +112,10 @@ export async function changeOrderStatus(id: number, status: unknown): Promise<vo
   // Tell the customer, when the status really changed.
   if (o.status !== status) {
     const [row] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
-    if (row) sendLater(orderStatusEmail(toOrder(row)));
+    if (row) {
+      const changed = toOrder(row);
+      const mail = orderStatusEmail(changed);
+      sendLater(mail && status === "delivered" ? withInvoice(mail, changed, origin) : mail);
+    }
   }
 }

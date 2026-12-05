@@ -3,7 +3,14 @@
 import { after } from "next/server";
 import { SITE } from "@/config/site";
 import { getSecret } from "@/lib/cloudflare";
-import type { Email } from "./templates";
+import type { Attachment, Email } from "./templates";
+
+/** Bytes → base64 without Buffer (works on Cloudflare Workers too). */
+export function toBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
 
 /** Where alerts for the shop go. */
 export async function shopInbox(): Promise<string> {
@@ -18,10 +25,20 @@ export async function sendEmail(m: Email): Promise<"sent" | "skipped"> {
     console.warn(`[email] not set up (RESEND_API_KEY / EMAIL_FROM) – skipped "${m.subject}" to ${m.to}`);
     return "skipped";
   }
+  let attachments: Attachment[] = [];
+  if (m.attach) {
+    try {
+      attachments = await m.attach();
+    } catch (e) {
+      console.error("[email] attachment failed – sending without it:", m.subject, e);
+    }
+  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
+    body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+      ...(attachments.length ? { attachments } : {}),
+    }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return "sent";

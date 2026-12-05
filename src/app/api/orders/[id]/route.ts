@@ -11,7 +11,7 @@ export async function PUT(req: NextRequest, { params }: IdParams) {
   const id = toId((await params).id);
   const { status } = (await readJson(req)) ?? {};
   return handle(async () => {
-    await changeOrderStatus(id, status);
+    await changeOrderStatus(id, status, new URL(req.url).origin);
     return json({ ok: true });
   });
 }
