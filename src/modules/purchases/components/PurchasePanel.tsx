@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Panel } from "@/components/admin/Panel";
 import { DatePicker } from "@/components/DatePicker";
 import { btn, btnRow, checkRow, ghost, info, sectionTitle, select, twoCols } from "@/components/admin/styles";
@@ -22,13 +22,15 @@ interface Props {
   sups: Supplier[];
   products: AdminProduct[];
   supplierId?: number;
+  /** start with this product in the first row (Restock from the Dashboard) */
+  productId?: number;
   toast: Toast;
   onClose: () => void;
   onSaved: () => void;
 }
 
 /** New purchase: items bought from a supplier, optionally added to stock. */
-export function PurchasePanel({ sups, products, supplierId, onClose, onSaved, toast }: Props) {
+export function PurchasePanel({ sups, products, supplierId, productId, onClose, onSaved, toast }: Props) {
   const [f, setF] = useState({ supplierId: supplierId ? String(supplierId) : "", date: todayDhaka(), paid: "", note: "", addStock: true });
   const [rows, setRows] = useState<Row[]>([blankRow()]);
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,10 @@ export function PurchasePanel({ sups, products, supplierId, onClose, onSaved, to
     const v = p?.variants?.[0];
     setRow(i, { pid, vid: v ? v.id : "", cost: v ? (v.cost ?? p.cost ?? "") : p ? p.cost || "" : "" });
   }
+  useEffect(() => {
+    if (productId) pickProduct(0, String(productId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the panel opens
+  }, []);
   function pickOption(i: number, vid: string) {
     const p = products.find((x) => x.id === Number(rows[i].pid));
     const v = p?.variants.find((x) => x.id === Number(vid));

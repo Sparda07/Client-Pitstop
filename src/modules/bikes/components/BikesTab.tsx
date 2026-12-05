@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { barChip, btn, empty, toolbar } from "@/components/admin/styles";
 import { km, takaAdmin as taka } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import type { IntentProps } from "@/modules/admin/intents";
 import type { BikeStatus, UsedBike } from "../types";
 import { BikeDrawer, blankBike, type BikeDraft } from "./BikeDrawer";
 
@@ -16,7 +17,7 @@ const FILTERS: ["all" | BikeStatus, string][] = [
 ];
 
 /** Admin list of second-hand bikes with the add/edit drawer. */
-export function BikesTab({ toast }: { toast: Toast }) {
+export function BikesTab({ toast, intent, onIntentDone }: { toast: Toast } & IntentProps) {
   const [bikes, setBikes] = useState<UsedBike[] | null>(null);
   const [filter, setFilter] = useState<"all" | BikeStatus>("all");
   const [draft, setDraft] = useState<BikeDraft | null>(null);
@@ -31,6 +32,16 @@ export function BikesTab({ toast }: { toast: Toast }) {
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (intent?.type === "newBike") {
+      setDraft(blankBike());
+      onIntentDone?.();
+    } else if (intent?.type === "editBike" && bikes) {
+      const b = bikes.find((x) => x.id === intent.id);
+      if (b) setDraft({ ...b, year: b.year ?? "" });
+      onIntentDone?.();
+    }
+  }, [intent, bikes, onIntentDone]);
   if (!bikes) return <p className={empty}>Loading…</p>;
 
   const count = (s: BikeStatus) => bikes.filter((b) => b.status === s).length;

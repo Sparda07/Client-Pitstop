@@ -1,32 +1,51 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useScrolled } from "@/hooks/useScrolled";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/admin/icons";
+import { adminStock } from "@/lib/format";
 import { BikesTab } from "@/modules/bikes/components/BikesTab";
+import type { UsedBike } from "@/modules/bikes/types";
+import { BookingsSection } from "@/modules/bookings/components/BookingsSection";
+import type { Booking } from "@/modules/bookings/types";
 import { CustomersTab } from "@/modules/customers/components/CustomersTab";
+import { DashboardPage } from "@/modules/dashboard/components/DashboardPage";
 import { OrdersTab } from "@/modules/orders/components/OrdersTab";
 import type { Order } from "@/modules/orders/types";
-import { OverviewTab } from "@/modules/overview/components/OverviewTab";
+import { ReportsSection } from "@/modules/overview/components/ReportsSection";
 import { ProductsTab } from "@/modules/products/components/ProductsTab";
 import type { AdminProduct } from "@/modules/products/types";
 import { SettingsTab } from "@/modules/settings/components/SettingsTab";
 import { SuppliersTab } from "@/modules/suppliers/components/SuppliersTab";
 import { api, errorText, LOGOUT_EVENT, type Toast } from "./api-client";
-import { AdminHeader } from "./components/AdminHeader";
 import { LoginForm } from "./components/LoginForm";
-import { Tabs, type TabKey } from "./components/Tabs";
+import { NewMenu } from "./components/NewMenu";
+import { SearchBox } from "./components/SearchBox";
+import { Sidebar, type Badges } from "./components/Sidebar";
 import { Toasts, type ToastItem } from "./components/Toasts";
+import type { Intent } from "./intents";
+import { pathOf, SECTIONS, sectionFromPath, type SectionKey } from "./sections";
 
-/** The whole /admin app: login, then tabs. Orders refresh every 30 seconds. */
+const COLLAPSE_KEY = "admin.sidebar";
+
+/**
+ * The whole /admin app: login, then a sidebar app. Each section has its own URL (/admin/orders …);
+ * switching uses history.pushState so loaded data stays. Orders and bookings refresh every 30 seconds.
+ */
 export function AdminApp() {
+  const pathname = usePathname();
+  const section = sectionFromPath(pathname);
   const [user, setUser] = useState<string | null | undefined>(undefined); // undefined = checking, null = logged out
-  const [tab, setTab] = useState<TabKey>("overview");
   const [items, setItems] = useState<AdminProduct[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bikes, setBikes] = useState<UsedBike[]>([]);
+  const [intent, setIntent] = useState<{ section: SectionKey; intent: Intent } | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawer, setDrawer] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
-  const scrolled = useScrolled(8);
 
   const toast: Toast = useCallback((text, isError) => {
     const id = ++nextId.current;
@@ -44,6 +63,7 @@ export function AdminApp() {
     async (quiet?: boolean) => {
       try {
         setOrders(await api<Order[]>("/orders"));
+        setBookings(await api<Booking[]>("/bookings"));
       } catch (e) {
         if (!quiet) toast(errorText(e), true);
       }
@@ -52,6 +72,7 @@ export function AdminApp() {
   );
 
   useEffect(() => {
+    setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
     api<{ user: string }>("/me")
       .then((d) => setUser(d.user))
       .catch(() => setUser(null));
@@ -65,46 +86,119 @@ export function AdminApp() {
     if (!user) return;
     loadProducts();
     loadOrders(true);
+    api<UsedBike[]>("/bikes?all=1")
+      .then(setBikes)
+      .catch(() => {});
     const t = setInterval(() => loadOrders(true), 30000);
     return () => clearInterval(t);
   }, [user, loadProducts, loadOrders]);
+  useEffect(() => {
+    const t = SECTIONS.find((s) => s.key === section)!.label;
+    document.title = `${t} – PitStop 1216 admin`;
+  }, [section]);
+
+  const go = useCallback(
+    (key: SectionKey, next?: Intent) => {
+      setIntent(next ? { section: key, intent: next } : null);
+      setDrawer(false);
+      if (pathOf(key) !== window.location.pathname) window.history.pushState(null, "", pathOf(key));
+      window.scrollTo({ top: 0 });
+      if (key === "orders") loadOrders();
+    },
+    [loadOrders],
+  );
+  const intentDone = useCallback(() => setIntent(null), []);
+  const intentFor = (key: SectionKey) => (intent?.section === key ? intent.intent : null);
+
+  const searchData = useMemo(() => ({ orders, products: items, bikes }), [orders, items, bikes]);
 
   async function logout() {
     await api("/logout", { method: "POST" }).catch(() => {});
     setUser(null);
   }
+  function toggleSidebar() {
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "0" : "1");
+    setCollapsed(!collapsed);
+  }
 
   if (user === undefined) return null;
   if (!user) return <LoginForm onLogin={setUser} />;
 
-  const pending = orders.filter((o) => o.status === "pending").length;
+  const badges: Badges = {
+    orders: { n: orders.filter((o) => o.status === "pending").length, tone: "danger" },
+    bookings: { n: bookings.filter((b) => b.status === "new").length, tone: "brand" },
+    products: { n: items.filter((p) => adminStock(p) !== "in").length, tone: "warn" },
+  };
+  const title = SECTIONS.find((s) => s.key === section)!.label;
+  const sidebar = { section, go: (k: SectionKey) => go(k), badges, user, onLogout: logout };
+
+  const content: Record<SectionKey, React.ReactNode> = {
+    dashboard: <DashboardPage go={go} toast={toast} onOrdersChanged={() => (loadOrders(true), loadProducts())} />,
+    orders: <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} intent={intentFor("orders")} onIntentDone={intentDone} />,
+    bookings: <BookingsSection bookings={bookings} setBookings={setBookings} toast={toast} />,
+    products: <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} intent={intentFor("products")} onIntentDone={intentDone} />,
+    bikes: <BikesTab toast={toast} intent={intentFor("bikes")} onIntentDone={intentDone} />,
+    customers: <CustomersTab toast={toast} intent={intentFor("customers")} onIntentDone={intentDone} />,
+    suppliers: <SuppliersTab products={items} toast={toast} reloadProducts={loadProducts} intent={intentFor("suppliers")} onIntentDone={intentDone} />,
+    reports: <ReportsSection toast={toast} />,
+    settings: <SettingsTab toast={toast} />,
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      {/* Header and tabs stay together at the top while lists scroll underneath. */}
-      <div
-        className={`sticky top-0 z-10 border-b border-line [backdrop-filter:blur(12px)_saturate(140%)] transition-[background-color,box-shadow] duration-300 ${
-          scrolled ? "bg-black/80 shadow-[0_12px_32px_-14px_rgba(0,0,0,.9)]" : "bg-black/92"
-        }`}
-      >
-        <AdminHeader user={user} onLogout={logout} />
-        <Tabs
-          tab={tab}
-          pending={pending}
-          onChange={(k) => {
-            setTab(k);
-            if (k === "orders") loadOrders();
-          }}
-        />
+      <div className="flex min-h-screen">
+        {/* desktop menu */}
+        <div className="sticky top-0 h-screen shrink-0 max-[1023px]:hidden">
+          <Sidebar {...sidebar} collapsed={collapsed} onToggle={toggleSidebar} />
+        </div>
+
+        {/* phone / tablet menu */}
+        <AnimatePresence>
+          {drawer && (
+            <>
+              <motion.div key="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} className="fixed inset-0 z-40 bg-black/60 min-[1024px]:hidden" />
+              <motion.div
+                key="drawer"
+                initial={{ x: "-100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "-100%" }}
+                transition={{ type: "spring", stiffness: 380, damping: 38 }}
+                onKeyDown={(e) => e.key === "Escape" && setDrawer(false)}
+                className="fixed inset-y-0 left-0 z-50 min-[1024px]:hidden"
+              >
+                <Sidebar {...sidebar} drawer />
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-black/80 px-6 py-3 [backdrop-filter:blur(12px)_saturate(140%)] max-[560px]:px-4">
+            <button
+              onClick={() => setDrawer(true)}
+              aria-label="Open menu"
+              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[12px] border border-line bg-panel text-ink min-[1024px]:hidden"
+            >
+              <Icon name="menu" className="h-5 w-5" />
+            </button>
+            <h1 className="mr-auto min-w-0 truncate text-[1.25rem] font-semibold tracking-[-.01em] max-[640px]:hidden">{title}</h1>
+            <div className="flex flex-1 justify-end min-[641px]:max-w-[400px]">
+              <SearchBox data={searchData} go={go} />
+            </div>
+            <NewMenu go={go} />
+          </header>
+
+          <main className="mx-auto max-w-[1280px] px-6 pt-6 pb-16 max-[560px]:px-4">
+            <h1 className="mb-4 text-[1.3rem] font-semibold min-[641px]:hidden">{title}</h1>
+            <AnimatePresence mode="wait" initial={false}>
+              {/* opacity only: a transform here would break the sections' fixed drawers */}
+              <motion.div key={section} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
+                {content[section]}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
       </div>
-      <main className="m-auto max-w-[1200px] px-[5vw] pt-6 pb-16">
-        {tab === "overview" && <OverviewTab toast={toast} />}
-        {tab === "products" && <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} />}
-        {tab === "orders" && <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} />}
-        {tab === "bikes" && <BikesTab toast={toast} />}
-        {tab === "customers" && <CustomersTab toast={toast} />}
-        {tab === "suppliers" && <SuppliersTab products={items} toast={toast} reloadProducts={loadProducts} />}
-        {tab === "settings" && <SettingsTab toast={toast} />}
-      </main>
       <Toasts items={toasts} />
     </MotionConfig>
   );

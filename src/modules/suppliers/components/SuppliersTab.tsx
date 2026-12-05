@@ -6,6 +6,7 @@ import { Table, Td, Th } from "@/components/admin/Table";
 import { formatDay } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import type { IntentProps } from "@/modules/admin/intents";
 import { printPurchase } from "@/modules/admin/print";
 import type { AdminProduct } from "@/modules/products/types";
 import { PurchasePanel } from "@/modules/purchases/components/PurchasePanel";
@@ -13,12 +14,12 @@ import type { Purchase } from "@/modules/purchases/types";
 import type { Supplier } from "../types";
 import { SupplierPanel } from "./SupplierPanel";
 
-type PanelState = { type: "supplier"; id: number | null } | { type: "purchase"; supplierId?: number } | null;
+type PanelState = { type: "supplier"; id: number | null } | { type: "purchase"; supplierId?: number; productId?: number } | null;
 
 const smallGhost = `${ghostBase} px-[.6rem] py-[.2rem] text-[.8rem]`;
 
 /** Suppliers and the purchases made from them. */
-export function SuppliersTab({ products, toast, reloadProducts }: { products: AdminProduct[]; toast: Toast; reloadProducts: () => void }) {
+export function SuppliersTab({ products, toast, reloadProducts, intent, onIntentDone }: { products: AdminProduct[]; toast: Toast; reloadProducts: () => void } & IntentProps) {
   const [view, setView] = useState<"suppliers" | "purchases">("suppliers");
   const [sups, setSups] = useState<Supplier[] | null>(null);
   const [purs, setPurs] = useState<Purchase[] | null>(null);
@@ -37,6 +38,16 @@ export function SuppliersTab({ products, toast, reloadProducts }: { products: Ad
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    if (intent?.type === "newSupplier") {
+      setPanel({ type: "supplier", id: null });
+      onIntentDone?.();
+    } else if (intent?.type === "newPurchase" && sups) {
+      if (sups.length) setPanel({ type: "purchase", productId: intent.productId });
+      else toast("Add a supplier first", true);
+      onIntentDone?.();
+    }
+  }, [intent, sups, onIntentDone, toast]);
   if (!sups || !purs) return <p className={empty}>Loading…</p>;
 
   const supOf = (id: number) => sups.find((s) => s.id === id);
@@ -145,6 +156,7 @@ export function SuppliersTab({ products, toast, reloadProducts }: { products: Ad
           sups={sups}
           products={products}
           supplierId={panel.supplierId}
+          productId={panel.productId}
           toast={toast}
           onClose={() => setPanel(null)}
           onSaved={() => {

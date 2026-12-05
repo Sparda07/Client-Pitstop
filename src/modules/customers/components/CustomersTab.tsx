@@ -7,12 +7,13 @@ import { Table, Td, Th } from "@/components/admin/Table";
 import { formatDay } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import type { IntentProps } from "@/modules/admin/intents";
 import { printCustomer, printOrder } from "@/modules/admin/print";
 import { StatusBadge } from "@/modules/orders/components/StatusBadge";
 import type { Customer } from "../types";
 
 /** Everyone who ordered, grouped by phone number, with their order history. */
-export function CustomersTab({ toast }: { toast: Toast }) {
+export function CustomersTab({ toast, intent, onIntentDone }: { toast: Toast } & IntentProps) {
   const [list, setList] = useState<Customer[] | null>(null);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<string | null>(null);
@@ -21,6 +22,11 @@ export function CustomersTab({ toast }: { toast: Toast }) {
       .then(setList)
       .catch((e) => toast(errorText(e), true));
   }, [toast]);
+  useEffect(() => {
+    if (intent?.type !== "openCustomer" || !list) return;
+    setSel(intent.phone);
+    onIntentDone?.();
+  }, [intent, list, onIntentDone]);
   if (!list) return <p className={empty}>Loading…</p>;
   const rows = list.filter((c) => (c.name + c.phone + c.district).toLowerCase().includes(q));
   const c = sel ? list.find((x) => x.phone === sel) : undefined;

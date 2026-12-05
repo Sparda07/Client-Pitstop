@@ -19,7 +19,7 @@ const RANGES = [
 const BLUE = "#8ab4ff";
 
 /** Sales, profit, purchases and stock value for a chosen period. */
-export function OverviewTab({ toast }: { toast: Toast }) {
+export function ReportsSection({ toast }: { toast: Toast }) {
   const [range, setRange] = useState("month");
   const [d, setD] = useState<Overview | null>(null);
   useEffect(() => {

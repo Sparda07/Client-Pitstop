@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { btn, chip, empty } from "@/components/admin/styles";
 import { adminStock, STOCK_LABEL, takaAdmin as taka, type StockLevel } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import type { IntentProps } from "@/modules/admin/intents";
 import type { AdminProduct } from "../types";
 import { ProductDrawer, type ProductDraft } from "./ProductDrawer";
 import { QtyStepper } from "./QtyStepper";
@@ -16,7 +17,7 @@ const STATS: [StockLevel | "all", string, string][] = [
   ["out", "Out of stock", "#E8262B"],
 ];
 
-interface Props {
+interface Props extends IntentProps {
   items: AdminProduct[];
   setItems: Dispatch<SetStateAction<AdminProduct[]>>;
   toast: Toast;
@@ -24,12 +25,22 @@ interface Props {
 }
 
 /** Product cards with stock counts, filters and the edit drawer. */
-export function ProductsTab({ items, setItems, toast, reload }: Props) {
+export function ProductsTab({ items, setItems, toast, reload, intent, onIntentDone }: Props) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [status, setStatus] = useState<StockLevel | "all">("all");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const timers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+  useEffect(() => {
+    if (intent?.type === "newProduct") {
+      setDraft({ name: "", category: "", price: "", qty: 0, img: "", desc: "" });
+      onIntentDone?.();
+    } else if (intent?.type === "editProduct" && items.length) {
+      const p = items.find((x) => x.id === intent.id);
+      if (p) setDraft({ ...p });
+      onIntentDone?.();
+    }
+  }, [intent, items, onIntentDone]);
 
   const countOf = (s: StockLevel | "all") => (s === "all" ? items.length : items.filter((p) => adminStock(p) === s).length);
   const cats = ["All", ...new Set(items.map((p) => p.category).filter(Boolean))];
