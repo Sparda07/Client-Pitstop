@@ -6,13 +6,14 @@ import { Icon } from "@/components/admin/icons";
 import { Panel } from "@/components/admin/Panel";
 import { btn, danger, ghost, select } from "@/components/admin/styles";
 import { formatDateTime } from "@/lib/dates";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { CardsSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import { ROLE_LABEL, ROLES, type Me, type Member } from "../types";
 import { Avatar, ProfileFields } from "./ProfileFields";
 
 /** Team (super admin only): who can log in to the admin, their roles, and adding / editing / removing people. */
 export function TeamSection({ me, toast }: { me: Me; toast: Toast }) {
-  const [team, setTeam] = useState<Member[] | null>(null);
+  const [team, setTeam] = useState<Member[] | null>(() => peek<Member[]>("/team") ?? null);
   const [panel, setPanel] = useState<Member | "new" | null>(null);
 
   const load = useCallback(() => {
@@ -52,7 +53,11 @@ export function TeamSection({ me, toast }: { me: Me; toast: Toast }) {
       ) : null}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {team === null ? null : team.length === 0 ? (
+        {team === null ? (
+          <div className="col-span-full">
+            <CardsSkeleton cards={3} className="h-[150px]" />
+          </div>
+        ) : team.length === 0 ? (
           <p className="col-span-full py-12 text-center text-muted">No team members yet.</p>
         ) : (
           <AnimatePresence initial={false}>

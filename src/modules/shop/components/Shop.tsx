@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { useCart } from "@/modules/cart/CartContext";
 import { SORTS, sortProducts, type SortKey } from "../sort";
 import { ProductCard } from "./ProductCard";
@@ -18,7 +19,7 @@ export function Shop() {
   const grid = useRef<HTMLDivElement>(null);
   const pills = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const q = typed.trim().toLowerCase();
+  const q = useDebounced(typed, 150).trim().toLowerCase();
   const items = products.filter((p) => p.category !== "Bikes");
   const matching = items.filter((p) => (p.name + " " + p.category).toLowerCase().includes(q) && (!inStock || p.qty > 0));
   const cats = ["All", ...new Set(items.map((p) => p.category))];

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { Panel } from "@/components/admin/Panel";
 import { btn, btnRow, between, empty, ghost, hint, info, miniCard, sectionTitle, toolbar, toolbarSearch } from "@/components/admin/styles";
 import { Table, Td, Th } from "@/components/admin/Table";
 import { formatDay } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { ListSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { IntentProps } from "@/modules/admin/intents";
 import { printCustomer, printOrder } from "@/modules/admin/print";
 import { StatusBadge } from "@/modules/orders/components/StatusBadge";
@@ -14,8 +16,9 @@ import type { Customer } from "../types";
 
 /** Everyone who ordered, grouped by phone number, with their order history. */
 export function CustomersTab({ toast, intent, onIntentDone }: { toast: Toast } & IntentProps) {
-  const [list, setList] = useState<Customer[] | null>(null);
-  const [q, setQ] = useState("");
+  const [list, setList] = useState<Customer[] | null>(() => peek<Customer[]>("/customers") ?? null);
+  const [qNow, setQ] = useState("");
+  const q = useDebounced(qNow);
   const [sel, setSel] = useState<string | null>(null);
   useEffect(() => {
     api<Customer[]>("/customers")
@@ -27,7 +30,7 @@ export function CustomersTab({ toast, intent, onIntentDone }: { toast: Toast } &
     setSel(intent.phone);
     onIntentDone?.();
   }, [intent, list, onIntentDone]);
-  if (!list) return <p className={empty}>Loading…</p>;
+  if (!list) return <ListSkeleton />;
   const rows = list.filter((c) => (c.name + c.phone + c.district).toLowerCase().includes(q));
   const c = sel ? list.find((x) => x.phone === sel) : undefined;
 

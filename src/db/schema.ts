@@ -46,7 +46,9 @@ export const variants = pgTable(
   (t) => [index("variants_product").on(t.productId)],
 ).enableRLS();
 
-export const orders = pgTable("orders", {
+export const orders = pgTable(
+  "orders",
+  {
   id: id(),
   orderNo: text("order_no").notNull().default(""),
   name: text("name").notNull(),
@@ -63,7 +65,14 @@ export const orders = pgTable("orders", {
   trx: text("trx").notNull().default(""),
   status: text("status").notNull().default("pending"),
   createdAt: createdAt(),
-}).enableRLS();
+  },
+  // Dashboard and reports filter by date and status; checkout looks up a bKash/Nagad transaction ID.
+  (t) => [
+    index("orders_created_at").on(t.createdAt),
+    index("orders_status").on(t.status),
+    index("orders_trx").on(t.trx).where(sql`${t.trx} <> ''`),
+  ],
+).enableRLS();
 
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
@@ -123,7 +132,9 @@ export const usedBikes = pgTable("used_bikes", {
 }).enableRLS();
 
 /** Service bookings from the website's booking form. */
-export const bookings = pgTable("bookings", {
+export const bookings = pgTable(
+  "bookings",
+  {
   id: id(),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
@@ -136,7 +147,10 @@ export const bookings = pgTable("bookings", {
   /** new | confirmed | done | cancelled */
   status: text("status").notNull().default("new"),
   createdAt: createdAt(),
-}).enableRLS();
+  },
+  // The dashboard lists new and confirmed bookings.
+  (t) => [index("bookings_status").on(t.status)],
+).enableRLS();
 
 /** Admin team: who can log in to /admin, with their role and profile. Passwords are stored hashed (see modules/staff/password.ts). */
 export const staff = pgTable(

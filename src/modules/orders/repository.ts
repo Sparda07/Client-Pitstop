@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import type { Conn } from "@/db/client";
 import { orders, products, variants, type OrderRow } from "@/db/schema";
 import type { DeliveryArea, Order, OrderStatus, PayMethod } from "./types";
@@ -27,10 +27,14 @@ export const adjustStock = (db: Conn, item: { id: number; variantId: number }, d
     ? db.update(variants).set({ qty: sql`${variants.qty} + ${delta}` }).where(eq(variants.id, item.variantId))
     : db.update(products).set({ qty: sql`${products.qty} + ${delta}` }).where(eq(products.id, item.id));
 
-/** Current stock of a product, or of its option. null if it no longer exists. */
-export async function stockOf(db: Conn, item: { id: number; variantId: number }): Promise<number | null> {
-  const [row] = item.variantId
-    ? await db.select({ qty: variants.qty }).from(variants).where(eq(variants.id, item.variantId)).limit(1)
-    : await db.select({ qty: products.qty }).from(products).where(eq(products.id, item.id)).limit(1);
-  return row?.qty ?? null;
+/**
+ * Current stock of each item (a product, or one of its options), in the same order; null if it no longer exists.
+ * Two queries for any number of items (not one per item).
+ */
+export async function stocksOf(db: Conn, items: { id: number; variantId: number }[]): Promise<(number | null)[]> {
+  const pids = [...new Set(items.filter((i) => !i.variantId).map((i) => i.id))];
+  const vids = [...new Set(items.filter((i) => i.variantId).map((i) => i.variantId))];
+  const p = new Map((pids.length ? await db.select({ id: products.id, qty: products.qty }).from(products).where(inArray(products.id, pids)) : []).map((r) => [r.id, r.qty]));
+  const v = new Map((vids.length ? await db.select({ id: variants.id, qty: variants.qty }).from(variants).where(inArray(variants.id, vids)) : []).map((r) => [r.id, r.qty]));
+  return items.map((i) => (i.variantId ? v.get(i.variantId) : p.get(i.id)) ?? null);
 }

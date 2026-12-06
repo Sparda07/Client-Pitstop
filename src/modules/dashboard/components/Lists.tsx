@@ -31,12 +31,14 @@ export function NeedsAttention({ d, go, toast, onChanged }: { d: Dashboard; go: 
 
   async function confirmOrder(o: OrderLite) {
     setBusy(o.id);
+    const before = pending;
+    setPending((all) => all.filter((x) => x.id !== o.id)); // off the list at once; back if saving fails
     try {
       await api("/orders/" + o.id, { method: "PUT", body: { status: "confirmed" } });
-      setPending((all) => all.filter((x) => x.id !== o.id));
       toast(`${o.orderNo} is now Confirmed`);
       onChanged();
     } catch (e) {
+      setPending(before);
       toast(errorText(e), true);
     }
     setBusy(null);

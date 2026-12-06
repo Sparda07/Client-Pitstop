@@ -5,7 +5,11 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true },
+  // Logs and request traces in the Cloudflare dashboard (Workers > pitstop-1216 > Observability).
+  "observability": { "enabled": true, "traces": { "enabled": true, "head_sampling_rate": 0.2 } },
+  // Run the server code next to the database (Supabase, Singapore) instead of next to each visitor:
+  // a page makes several database queries, so being close to the database is what makes it fast.
+  "placement": { "mode": "smart", "hint": "aws:ap-southeast-1" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pitstop-1216" }],
 
   // The database is Supabase Postgres now: set its URL with `npx wrangler secret put DATABASE_URL`.

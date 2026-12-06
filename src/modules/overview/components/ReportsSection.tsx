@@ -4,7 +4,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { barChip, empty, hint, neg, pos, sectionTitle, toolbar } from "@/components/admin/styles";
 import { Table, Td, Th } from "@/components/admin/Table";
 import { takaAdmin as taka } from "@/lib/format";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { CardsSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { Overview } from "../types";
 
 const RANGES = [
@@ -21,9 +22,9 @@ const BLUE = "#8ab4ff";
 /** Sales, profit, purchases and stock value for a chosen period. */
 export function ReportsSection({ toast }: { toast: Toast }) {
   const [range, setRange] = useState("month");
-  const [d, setD] = useState<Overview | null>(null);
+  const [d, setD] = useState<Overview | null>(() => peek<Overview>("/overview?range=month") ?? null);
   useEffect(() => {
-    setD(null);
+    setD(peek<Overview>("/overview?range=" + range) ?? null);
     api<Overview>("/overview?range=" + range)
       .then(setD)
       .catch((e) => toast(errorText(e), true));
@@ -52,7 +53,7 @@ export function ReportsSection({ toast }: { toast: Toast }) {
         </div>
       </div>
       {!d || !kpis ? (
-        <p className={empty}>Loading…</p>
+        <CardsSkeleton />
       ) : (
         <>
           <div className="mb-[.8rem] grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-[.8rem]">

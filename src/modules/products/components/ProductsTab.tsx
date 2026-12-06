@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { btn, chip, empty } from "@/components/admin/styles";
 import { adminStock, STOCK_LABEL, takaAdmin as taka, type StockLevel } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
@@ -26,7 +27,8 @@ interface Props extends IntentProps {
 
 /** Product cards with stock counts, filters and the edit drawer. */
 export function ProductsTab({ items, setItems, toast, reload, intent, onIntentDone }: Props) {
-  const [q, setQ] = useState("");
+  const [qNow, setQ] = useState("");
+  const q = useDebounced(qNow);
   const [cat, setCat] = useState("All");
   const [status, setStatus] = useState<StockLevel | "all">("all");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
@@ -103,7 +105,7 @@ export function ProductsTab({ items, setItems, toast, reload, intent, onIntentDo
           + Add item
         </button>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4 max-[560px]:grid-cols-2 max-[560px]:gap-2.5">
         {list.length ? (
           list.map((p, i) => {
             const level = adminStock(p);
@@ -116,20 +118,20 @@ export function ProductsTab({ items, setItems, toast, reload, intent, onIntentDo
               >
                 <div onClick={open} className="relative grid aspect-[4/3] cursor-pointer place-items-center bg-raised text-[.8rem] text-muted">
                   {p.img ? <img src={p.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : "No photo"}
-                  <span className={`absolute top-[.7rem] left-0 px-[.7rem] py-[.1rem] text-[.72rem] font-semibold text-black ${BADGE[level]}`}>{STOCK_LABEL[level]}</span>
+                  <span className={`absolute top-[.7rem] left-0 px-[.7rem] py-[.1rem] text-[.72rem] font-semibold text-black max-[560px]:top-2 max-[560px]:px-2 max-[560px]:text-[.66rem] ${BADGE[level]}`}>{STOCK_LABEL[level]}</span>
                   {p.featured ? <span className="absolute top-[.7rem] right-[.7rem] text-brand" title="Featured on the home page">★</span> : null}
                 </div>
-                <div onClick={open} className="grid flex-1 cursor-pointer gap-[.15rem] p-[.9rem] [&_small]:text-muted">
+                <div onClick={open} className="grid flex-1 cursor-pointer gap-[.15rem] p-[.9rem] max-[560px]:p-[.65rem] [&_small]:text-muted max-[560px]:[&_small]:text-[.72rem]">
                   <small>
                     {p.category}
                     {p.variants?.length ? " · " + p.variants.length + " options" : ""}
                   </small>
-                  <h3 className="text-[1rem] font-medium">{p.name}</h3>
+                  <h3 className="text-[1rem] font-medium max-[560px]:text-[.88rem] max-[560px]:leading-[1.3]">{p.name}</h3>
                   <span className="font-semibold text-brand">{taka(p.price)}</span>
                   {p.cost ? <small className="ml-[.4rem]"> cost {taka(p.cost)}</small> : null}
                 </div>
-                <div className="flex items-center justify-between border-t border-line px-[.9rem] py-[.6rem] text-[.8rem] text-muted">
-                  <span>Stock</span>
+                <div className="flex items-center justify-between border-t border-line px-[.9rem] py-[.6rem] text-[.8rem] text-muted max-[560px]:justify-center max-[560px]:px-1.5">
+                  <span className="max-[560px]:hidden">Stock</span>
                   {p.variants?.length ? <b>{p.qty} in total</b> : <QtyStepper compact value={p.qty || 0} onChange={(v) => setQty(p.id, v)} />}
                 </div>
               </article>

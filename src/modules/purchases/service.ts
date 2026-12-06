@@ -1,5 +1,5 @@
 // Buying stock from suppliers.
-import { and, eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { getDb, runBatch } from "@/db/client";
 import { products, purchases, suppliers, variants } from "@/db/schema";
 import { todayDhaka } from "@/lib/dates";
@@ -22,13 +22,19 @@ export async function createPurchase(b: Record<string, unknown>): Promise<{ id: 
     .filter((i) => i.pid > 0 && i.qty > 0 && i.cost >= 0);
   if (!lines.length) throw bad("Add at least one item with quantity and cost");
 
+  // All products and options of the purchase in two queries (not one per line).
+  const pids = [...new Set(lines.map((l) => l.pid))];
+  const vids = [...new Set(lines.filter((l) => l.vid).map((l) => l.vid))];
+  const productRows = await db.select({ id: products.id, name: products.name }).from(products).where(inArray(products.id, pids));
+  const variantRows = vids.length ? await db.select().from(variants).where(inArray(variants.id, vids)) : [];
+
   const items: PurchaseItem[] = [];
   for (const l of lines) {
-    const [p] = await db.select({ id: products.id, name: products.name }).from(products).where(eq(products.id, l.pid)).limit(1);
+    const p = productRows.find((r) => r.id === l.pid);
     if (!p) throw bad("A product no longer exists");
     let variant = "";
     if (l.vid) {
-      const [v] = await db.select().from(variants).where(and(eq(variants.id, l.vid), eq(variants.productId, l.pid))).limit(1);
+      const v = variantRows.find((r) => r.id === l.vid && r.productId === l.pid);
       if (!v) throw bad("A variant no longer exists");
       variant = variantLabel(v);
     }

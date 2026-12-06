@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { barChip, empty, toolbar, toolbarSearch } from "@/components/admin/styles";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
 import type { IntentProps } from "@/modules/admin/intents";
@@ -18,7 +19,8 @@ interface Props extends IntentProps {
 /** All orders with search, status filter and status changes. */
 export function OrdersTab({ orders, setOrders, toast, reloadProducts, intent, onIntentDone }: Props) {
   const [filter, setFilter] = useState("all");
-  const [term, setTerm] = useState("");
+  const [termNow, setTerm] = useState("");
+  const term = useDebounced(termNow);
   const [typed, setTyped] = useState("");
   useEffect(() => {
     if (intent?.type !== "findOrder") return;
@@ -33,12 +35,14 @@ export function OrdersTab({ orders, setOrders, toast, reloadProducts, intent, on
 
   async function change(o: Order, status: OrderStatus) {
     if (status === "cancelled" && !confirm("Cancel order " + o.orderNo + "?")) return;
+    // Show the new status at once; put the old one back if the server says no (e.g. not enough stock).
+    setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status } : x)));
     try {
       await api("/orders/" + o.id, { method: "PUT", body: { status } });
-      setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status } : x)));
       toast(o.orderNo + " is now " + STATUS_LABEL[status]);
       reloadProducts(); // stock numbers changed
     } catch (e) {
+      setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status: o.status } : x)));
       toast(errorText(e), true);
     }
   }

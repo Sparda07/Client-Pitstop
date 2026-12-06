@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { Icon } from "@/components/admin/icons";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
 import { BOOKING_STATUSES, BOOKING_STATUS_LABEL, type BookingStatus } from "../status";
@@ -23,7 +24,7 @@ export function BookingsSection({ bookings, setBookings, toast }: Props) {
   const [busy, setBusy] = useState<number | null>(null);
 
   const count = (s: BookingStatus | "all") => (s === "all" ? bookings.length : bookings.filter((b) => b.status === s).length);
-  const q = term.trim().toLowerCase();
+  const q = useDebounced(term).trim().toLowerCase();
   const list = bookings.filter(
     (b) => (filter === "all" || b.status === filter) && (!q || [b.name, b.phone, b.bike, b.service, b.email].join(" ").toLowerCase().includes(q)),
   );
@@ -31,6 +32,8 @@ export function BookingsSection({ bookings, setBookings, toast }: Props) {
   async function change(b: Booking, status: BookingStatus) {
     if (status === "cancelled" && !confirm(`Cancel the booking from ${b.name}?`)) return;
     setBusy(b.id);
+    // Show the new status at once; put the old one back if saving fails.
+    setBookings((all) => all.map((x) => (x.id === b.id ? { ...x, status } : x)));
     try {
       const saved = await api<Booking>("/bookings/" + b.id, { method: "PUT", body: { status } });
       setBookings((all) => all.map((x) => (x.id === b.id ? saved : x)));
@@ -42,6 +45,7 @@ export function BookingsSection({ bookings, setBookings, toast }: Props) {
           : `Booking marked ${BOOKING_STATUS_LABEL[status].toLowerCase()}`,
       );
     } catch (e) {
+      setBookings((all) => all.map((x) => (x.id === b.id ? b : x)));
       toast(errorText(e), true);
     }
     setBusy(null);

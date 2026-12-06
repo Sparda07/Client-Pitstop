@@ -40,38 +40,41 @@ async function teamSize(): Promise<number> {
   return n;
 }
 
+/** The team member with this username (blocked ones too), or undefined. */
+async function byUsername(username: string): Promise<StaffRow | undefined> {
+  const db = await getDb();
+  const [row] = await db.select().from(staff).where(byName(username)).limit(1);
+  return row;
+}
+
+const setupLogin = (username: string): Me => ({ id: null, user: username, role: "super", name: username });
+
 /**
  * Checks a login. Team members log in with their own password.
  * Only while the team is still empty, the USERS secret works instead (as a super admin) so the first login is possible.
  */
 export async function authenticate(username: string, password: string, usersSecret: string): Promise<Me | null> {
-  if ((await teamSize()) === 0) return isValidLogin(username, password, usersSecret) ? { id: null, user: username, role: "super", name: username } : null;
-  const db = await getDb();
-  const [row] = await db
-    .select()
-    .from(staff)
-    .where(and(byName(username), eq(staff.active, true)))
-    .limit(1);
-  if (!row || !(await verifyPassword(password, row.passwordHash))) return null;
-  await db.update(staff).set({ lastLogin: nowUtc }).where(eq(staff.id, row.id));
-  return toMe(row);
+  const row = await byUsername(username);
+  if (row) {
+    if (!row.active || !(await verifyPassword(password, row.passwordHash))) return null;
+    const db = await getDb();
+    await db.update(staff).set({ lastLogin: nowUtc }).where(eq(staff.id, row.id));
+    return toMe(row);
+  }
+  return isValidLogin(username, password, usersSecret) && (await teamSize()) === 0 ? setupLogin(username) : null;
 }
 
-/** The person behind a valid session name, or null when they were removed or blocked since logging in. */
+/**
+ * The person behind a valid session name, or null when they were removed or blocked since logging in.
+ * Runs on every admin request, so the usual case is a single query.
+ */
 export async function findMe(username: string, usersSecret: string): Promise<Me | null> {
-  if ((await teamSize()) === 0) {
-    const listed = String(usersSecret || "")
-      .split(",")
-      .some((e) => e.trim().split(":")[0] === username);
-    return listed ? { id: null, user: username, role: "super", name: username } : null;
-  }
-  const db = await getDb();
-  const [row] = await db
-    .select()
-    .from(staff)
-    .where(and(byName(username), eq(staff.active, true)))
-    .limit(1);
-  return row ? toMe(row) : null;
+  const row = await byUsername(username);
+  if (row) return row.active ? toMe(row) : null;
+  const listed = String(usersSecret || "")
+    .split(",")
+    .some((e) => e.trim().split(":")[0] === username);
+  return listed && (await teamSize()) === 0 ? setupLogin(username) : null;
 }
 
 async function getRow(id: number): Promise<StaffRow> {

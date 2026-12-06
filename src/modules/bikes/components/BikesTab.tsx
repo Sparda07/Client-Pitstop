@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { barChip, btn, empty, toolbar } from "@/components/admin/styles";
 import { km, takaAdmin as taka } from "@/lib/format";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { ListSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { IntentProps } from "@/modules/admin/intents";
 import type { BikeStatus, UsedBike } from "../types";
 import { BikeDrawer, blankBike, type BikeDraft } from "./BikeDrawer";
@@ -18,7 +19,7 @@ const FILTERS: ["all" | BikeStatus, string][] = [
 
 /** Admin list of second-hand bikes with the add/edit drawer. */
 export function BikesTab({ toast, intent, onIntentDone }: { toast: Toast } & IntentProps) {
-  const [bikes, setBikes] = useState<UsedBike[] | null>(null);
+  const [bikes, setBikes] = useState<UsedBike[] | null>(() => peek<UsedBike[]>("/bikes?all=1") ?? null);
   const [filter, setFilter] = useState<"all" | BikeStatus>("all");
   const [draft, setDraft] = useState<BikeDraft | null>(null);
 
@@ -42,7 +43,7 @@ export function BikesTab({ toast, intent, onIntentDone }: { toast: Toast } & Int
       onIntentDone?.();
     }
   }, [intent, bikes, onIntentDone]);
-  if (!bikes) return <p className={empty}>Loading…</p>;
+  if (!bikes) return <ListSkeleton />;
 
   const count = (s: BikeStatus) => bikes.filter((b) => b.status === s).length;
   const list = bikes.filter((b) => filter === "all" || b.status === filter);

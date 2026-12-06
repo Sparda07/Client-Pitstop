@@ -13,9 +13,13 @@ function serverDbFiles(dir: string): string[] {
   });
 }
 
+// Browser code ("use client") only sends separate HTTP requests, so it may wait for several at once.
+const isClient = (src: string) => /^\s*["']use client["']/.test(src);
+
 test("database code never runs queries in parallel", () => {
-  const offenders = [...serverDbFiles("src/modules"), ...serverDbFiles("src/db")].filter((f) =>
-    readFileSync(f, "utf8").includes("Promise.all"),
-  );
+  const offenders = [...serverDbFiles("src/modules"), ...serverDbFiles("src/db")].filter((f) => {
+    const src = readFileSync(f, "utf8");
+    return !isClient(src) && src.includes("Promise.all");
+  });
   expect(offenders).toEqual([]);
 });

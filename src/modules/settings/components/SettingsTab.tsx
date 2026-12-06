@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { btn } from "@/components/admin/styles";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { FormSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { Settings } from "../types";
 
 const label = "grid gap-[.3rem] text-[.85rem] text-[#cfcfcf]";
@@ -10,13 +11,13 @@ const input = "rounded-[4px] border-[#2a2a2a] bg-[#1e1e1e] p-[.65rem] text-[#f4f
 
 /** Delivery charges and payment methods for the checkout. */
 export function SettingsTab({ toast }: { toast: Toast }) {
-  const [s, setS] = useState<Settings | null>(null);
+  const [s, setS] = useState<Settings | null>(() => peek<Settings>("/settings") ?? null);
   useEffect(() => {
     api<Settings>("/settings")
       .then(setS)
       .catch((e) => toast(errorText(e), true));
   }, [toast]);
-  if (!s) return null;
+  if (!s) return <FormSkeleton fields={4} />;
   const set = (k: keyof Settings) => (e: ChangeEvent<HTMLInputElement>) => setS({ ...s, [k]: e.target.value });
 
   async function save(e: FormEvent) {

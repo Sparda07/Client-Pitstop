@@ -7,7 +7,7 @@ import { Icon, type IconName } from "@/components/admin/icons";
 import { formatLong } from "@/lib/calendar";
 import { todayDhaka } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { Intent } from "@/modules/admin/intents";
 import type { SectionKey } from "@/modules/admin/sections";
 import { firstName, greeting } from "../greeting";
@@ -34,7 +34,8 @@ export function DashboardPage({ go, toast, onOrdersChanged, name }: Props) {
   const [preset, setPreset] = useState<Preset | "custom">("30d");
   const [custom, setCustom] = useState(rangeFor("30d", today));
   const range = preset === "custom" ? custom : rangeFor(preset, today);
-  const [d, setD] = useState<Dashboard | null>(null);
+  // the last answer for this period shows at once (returning to the dashboard) while it reloads
+  const [d, setD] = useState<Dashboard | null>(() => peek<Dashboard>(`/dashboard?from=${range.from}&to=${range.to}`) ?? null);
   const [loading, setLoading] = useState(true);
 
   const seq = useRef(0);

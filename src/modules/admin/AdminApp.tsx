@@ -21,7 +21,9 @@ import { ProfileSection } from "@/modules/staff/components/ProfileSection";
 import { TeamSection } from "@/modules/staff/components/TeamSection";
 import type { Me } from "@/modules/staff/types";
 import { SuppliersTab } from "@/modules/suppliers/components/SuppliersTab";
-import { api, errorText, LOGOUT_EVENT, type Toast } from "./api-client";
+import { ListSkeleton } from "@/components/admin/Skeleton";
+import { api, clearApiCache, errorText, LOGOUT_EVENT, type Toast } from "./api-client";
+import { BottomNav } from "./components/BottomNav";
 import { LoginForm } from "./components/LoginForm";
 import { NewMenu } from "./components/NewMenu";
 import { SearchBox } from "./components/SearchBox";
@@ -50,6 +52,8 @@ export function AdminApp() {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  /** first load done: until then the lists show a skeleton instead of "No orders yet" */
+  const [ready, setReady] = useState({ products: false, orders: false });
   const nextId = useRef(0);
 
   const toast: Toast = useCallback((text, isError) => {
@@ -60,6 +64,7 @@ export function AdminApp() {
   const loadProducts = useCallback(async () => {
     try {
       setItems(await api<AdminProduct[]>("/products?full=1"));
+      setReady((r) => (r.products ? r : { ...r, products: true }));
     } catch (e) {
       toast(errorText(e), true);
     }
@@ -67,8 +72,11 @@ export function AdminApp() {
   const loadOrders = useCallback(
     async (quiet?: boolean) => {
       try {
-        setOrders(await api<Order[]>("/orders"));
-        setBookings(await api<Booking[]>("/bookings"));
+        // two separate requests, so they can run at the same time
+        const [o, b] = await Promise.all([api<Order[]>("/orders"), api<Booking[]>("/bookings")]);
+        setOrders(o);
+        setBookings(b);
+        setReady((r) => (r.orders ? r : { ...r, orders: true }));
       } catch (e) {
         if (!quiet) toast(errorText(e), true);
       }
@@ -87,16 +95,23 @@ export function AdminApp() {
     window.addEventListener(LOGOUT_EVENT, f);
     return () => window.removeEventListener(LOGOUT_EVENT, f);
   }, []);
+  const loggedIn = !!user;
   useEffect(() => {
-    if (!user) return;
+    if (!loggedIn) return;
     loadProducts();
     loadOrders(true);
     api<UsedBike[]>("/bikes?all=1")
       .then(setBikes)
       .catch(() => {});
-    const t = setInterval(() => loadOrders(true), 30000);
-    return () => clearInterval(t);
-  }, [user, loadProducts, loadOrders]);
+    // New orders and bookings: every 30 seconds while the tab is visible, and straight away when you come back to it.
+    const tick = () => document.visibilityState === "visible" && loadOrders(true);
+    const t = setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [loggedIn, loadProducts, loadOrders]);
   useEffect(() => {
     const t = SECTIONS.find((s) => s.key === section)!.label;
     document.title = `${t} – PitStop 1216 admin`;
@@ -119,6 +134,8 @@ export function AdminApp() {
 
   async function logout() {
     await api("/logout", { method: "POST" }).catch(() => {});
+    clearApiCache(); // the next person to log in on this computer must not see kept answers
+    setReady({ products: false, orders: false });
     setUser(null);
   }
   function toggleSidebar() {
@@ -139,9 +156,9 @@ export function AdminApp() {
 
   const content: Record<SectionKey, React.ReactNode> = {
     dashboard: <DashboardPage go={go} toast={toast} onOrdersChanged={() => (loadOrders(true), loadProducts())} name={user.name} />,
-    orders: <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} intent={intentFor("orders")} onIntentDone={intentDone} />,
-    bookings: <BookingsSection bookings={bookings} setBookings={setBookings} toast={toast} />,
-    products: <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} intent={intentFor("products")} onIntentDone={intentDone} />,
+    orders: !ready.orders ? <ListSkeleton /> : <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} intent={intentFor("orders")} onIntentDone={intentDone} />,
+    bookings: !ready.orders ? <ListSkeleton /> : <BookingsSection bookings={bookings} setBookings={setBookings} toast={toast} />,
+    products: !ready.products ? <ListSkeleton /> : <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} intent={intentFor("products")} onIntentDone={intentDone} />,
     bikes: <BikesTab toast={toast} intent={intentFor("bikes")} onIntentDone={intentDone} />,
     customers: <CustomersTab toast={toast} intent={intentFor("customers")} onIntentDone={intentDone} />,
     suppliers: <SuppliersTab products={items} toast={toast} reloadProducts={loadProducts} intent={intentFor("suppliers")} onIntentDone={intentDone} />,
@@ -195,7 +212,7 @@ export function AdminApp() {
             <NewMenu go={go} />
           </header>
 
-          <main className="mx-auto max-w-[1280px] px-6 pt-6 pb-16 max-[560px]:px-4">
+          <main className="mx-auto max-w-[1280px] px-6 pt-6 pb-16 max-[1023px]:pb-28 max-[560px]:px-4">
             <h1 className="mb-4 text-[1.3rem] font-semibold min-[641px]:hidden">{title}</h1>
             <AnimatePresence mode="wait" initial={false}>
               {/* opacity only: a transform here would break the sections' fixed drawers */}
@@ -206,6 +223,7 @@ export function AdminApp() {
           </main>
         </div>
       </div>
+      <BottomNav section={section} go={(k) => go(k)} badges={badges} onMore={() => setDrawer(true)} />
       <Toasts items={toasts} />
     </MotionConfig>
   );

@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/admin/icons";
 import { btn } from "@/components/admin/styles";
 import { formatDateTime, formatDay } from "@/lib/dates";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { FormSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import { ROLE_LABEL, type Me, type Member } from "../types";
 import { Avatar, ProfileFields } from "./ProfileFields";
 
@@ -12,7 +13,7 @@ const card = "rounded-[16px] border border-line bg-panel p-6 max-[560px]:p-4";
 
 /** "My profile": every team member's own details and password. */
 export function ProfileSection({ me, toast, onNameChange }: { me: Me; toast: Toast; onNameChange: (name: string) => void }) {
-  const [p, setP] = useState<Member | null>(null);
+  const [p, setP] = useState<Member | null>(() => peek<Member>("/profile") ?? null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export function ProfileSection({ me, toast, onNameChange }: { me: Me; toast: Toa
         <p className="text-soft">You logged in with the setup login. Add yourself under Team → Add member, then log in with that username to get a profile.</p>
       </div>
     );
-  if (!p) return null;
+  if (!p) return <FormSkeleton fields={5} />;
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

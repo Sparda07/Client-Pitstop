@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { Icon, type IconName } from "@/components/admin/icons";
 import type { Intent } from "../intents";
 import { searchAll, type SearchHit } from "../search";
@@ -15,7 +16,8 @@ export function SearchBox({ data, go }: { data: Parameters<typeof searchAll>[1];
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => searchAll(q, data), [q, data]);
+  const searched = useDebounced(q, 120);
+  const hits = useMemo(() => searchAll(searched, data), [searched, data]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

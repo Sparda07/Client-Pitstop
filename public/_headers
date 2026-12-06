@@ -1,0 +1,7 @@
+# Cloudflare: cache headers for the files in public/ (same rule as headers() in next.config.ts).
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/logo.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

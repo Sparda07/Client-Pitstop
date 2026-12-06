@@ -7,7 +7,7 @@ export interface ToastItem {
 /** Little messages at the bottom of the screen ("Saved", errors). */
 export function Toasts({ items }: { items: ToastItem[] }) {
   return (
-    <div className="fixed bottom-4 left-1/2 z-40 grid [transform:translateX(-50%)] gap-2" role="status">
+    <div className="fixed bottom-4 left-1/2 z-40 grid max-[1023px]:bottom-[calc(76px+env(safe-area-inset-bottom))] [transform:translateX(-50%)] gap-2" role="status">
       {items.map((t) => (
         <div
           key={t.id}

@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useDebounced } from "@/lib/useDebounced";
 import { barChip, btn, empty, ghostBase, neg, toolbar, toolbarSearch } from "@/components/admin/styles";
 import { Table, Td, Th } from "@/components/admin/Table";
 import { formatDay } from "@/lib/dates";
 import { takaAdmin as taka } from "@/lib/format";
-import { api, errorText, type Toast } from "@/modules/admin/api-client";
+import { ListSkeleton } from "@/components/admin/Skeleton";
+import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import type { IntentProps } from "@/modules/admin/intents";
 import { printPurchase } from "@/modules/admin/print";
 import type { AdminProduct } from "@/modules/products/types";
@@ -21,10 +23,11 @@ const smallGhost = `${ghostBase} px-[.6rem] py-[.2rem] text-[.8rem]`;
 /** Suppliers and the purchases made from them. */
 export function SuppliersTab({ products, toast, reloadProducts, intent, onIntentDone }: { products: AdminProduct[]; toast: Toast; reloadProducts: () => void } & IntentProps) {
   const [view, setView] = useState<"suppliers" | "purchases">("suppliers");
-  const [sups, setSups] = useState<Supplier[] | null>(null);
-  const [purs, setPurs] = useState<Purchase[] | null>(null);
+  const [sups, setSups] = useState<Supplier[] | null>(() => peek<Supplier[]>("/suppliers") ?? null);
+  const [purs, setPurs] = useState<Purchase[] | null>(() => peek<Purchase[]>("/purchases") ?? null);
   const [panel, setPanel] = useState<PanelState>(null);
-  const [q, setQ] = useState("");
+  const [qNow, setQ] = useState("");
+  const q = useDebounced(qNow);
 
   const load = useCallback(async () => {
     try {
@@ -48,7 +51,7 @@ export function SuppliersTab({ products, toast, reloadProducts, intent, onIntent
       onIntentDone?.();
     }
   }, [intent, sups, onIntentDone, toast]);
-  if (!sups || !purs) return <p className={empty}>Loading…</p>;
+  if (!sups || !purs) return <ListSkeleton />;
 
   const supOf = (id: number) => sups.find((s) => s.id === id);
   async function editPaid(p: Purchase) {

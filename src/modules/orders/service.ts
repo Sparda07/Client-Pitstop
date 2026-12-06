@@ -8,7 +8,7 @@ import { orderPlacedEmails, orderStatusEmail, type Email } from "@/modules/email
 import { invoicePdfFor } from "@/modules/invoices/pdf";
 import { optionPrice, variantLabel } from "@/modules/products/helpers";
 import { getSettings } from "@/modules/settings/repository";
-import { adjustStock, stockOf, toOrder } from "./repository";
+import { adjustStock, stocksOf, toOrder } from "./repository";
 import { TAKES_STOCK, isOrderStatus } from "./status";
 import type { Order, OrderItem } from "./types";
 import { parseOrderInput } from "./validation";
@@ -97,8 +97,9 @@ export async function changeOrderStatus(id: number, status: unknown, origin = ""
   const items = o.items ?? [];
   const was = TAKES_STOCK.has(o.status), will = TAKES_STOCK.has(status);
   if (!was && will) {
-    for (const i of items) {
-      const have = await stockOf(db, i);
+    const stock = await stocksOf(db, items);
+    for (const [n, i] of items.entries()) {
+      const have = stock[n];
       if (have != null && have < i.qty) {
         throw new HttpError(409, `Not enough stock for ${i.name}${i.variant ? " (" + i.variant + ")" : ""} (${have} left)`);
       }
