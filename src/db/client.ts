@@ -25,12 +25,22 @@ export type Conn = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;
 const g = globalThis as { __pitstopDb?: WeakMap<object, Db> };
 const pools = (g.__pitstopDb ??= new WeakMap<object, Db>());
 
+/**
+ * On Cloudflare the database is reached through Hyperdrive: a Worker cannot open a TLS connection to Supabase
+ * itself (Supabase's certificate is signed by its own CA, which Workers do not trust). `next dev` and Vercel run
+ * on Node.js and connect straight to DATABASE_URL.
+ */
+function databaseUrl(env: CloudflareEnv): string {
+  if (process.env.NODE_ENV === "production" && env.HYPERDRIVE) return env.HYPERDRIVE.connectionString;
+  return pickSecret(env, "DATABASE_URL");
+}
+
 /** Drizzle database for the current request. */
 export async function getDb(): Promise<Db> {
   const ctx = await getContext();
   let db = pools.get(ctx);
   if (!db) {
-    const url = pickSecret(ctx.env, "DATABASE_URL");
+    const url = databaseUrl(ctx.env);
     if (!url) throw new Error("DATABASE_URL is not set (.env locally, `wrangler secret put` in production)");
     db = connect(url);
     pools.set(ctx, db);

@@ -11,6 +11,9 @@ if (process.env.NODE_ENV === "development") initOpenNextCloudflareForDev();
 const STATIC_CACHE = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
 
 const nextConfig: NextConfig = {
+  // Keep postgres.js out of the Next.js bundle, so the Cloudflare build (OpenNext) picks its `workerd` version
+  // (Cloudflare sockets). Bundled, the Node.js version is used, and its TLS options crash on Workers (error 1101).
+  serverExternalPackages: ["postgres"],
   async headers() {
     return ["/images/:path*", "/fonts/:path*", "/logo.png"].map((source) => ({ source, headers: STATIC_CACHE }));
   },
