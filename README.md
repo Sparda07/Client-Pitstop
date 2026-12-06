@@ -42,7 +42,7 @@ Ctrl+K searches orders, customers, products and bikes. The **New** button adds a
 
 **Invoices:** every website order has a PDF invoice at `/api/orders/<id>/invoice` (admin only). The customer gets it attached to the "order received" and "delivered" emails. The Bangla-capable font is Hind Siliguri (SIL Open Font License, `public/fonts/OFL.txt`).
 
-Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`. Map (Home and About us pages, plus the small map in the Contact page's Visit card): `mapQuery` in the same file. The Contact page ends with a large footer (`src/components/site/BigFooter.tsx`); all other pages use `Footer.tsx`.
+Home page banners and promo tiles: edit `BANNERS` and `PROMOS` in `src/config/site.ts`. Map (Home and About us pages, plus the small map in the Contact page's Visit card): `mapQuery` in the same file.
 
 ## Folder map
 
