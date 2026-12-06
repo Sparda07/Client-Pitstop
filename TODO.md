@@ -12,18 +12,13 @@
   `EMAIL_FROM="PitStop 1216 <orders@ডোমেইন.com>"`
   দোকানের নোটিফিকেশন অন্য ইমেইলে চাইলে `SHOP_EMAIL=...` (না দিলে pitstop1216r@gmail.com-এ যাবে)
 
-## ২. Cloudflare-এ লাইভ করা (পুরনো সাইট পুরোপুরি বাদ)
-ক্লায়েন্টের সিদ্ধান্ত: পুরনো সাইট আর তার ডাটা লাগবে না। নতুন সাইট ক্লায়েন্টের Cloudflare-এর একই ডোমেইনে বসবে, আর সব পণ্য ও ছবি admin থেকে নতুন করে আপলোড হবে। ডাটা থাকবে Supabase-এ আর ছবি Cloudflare R2-তে। Vercel শুধু টেস্টের জন্য ছিল।
-- [ ] Worker bundle-এর সাইজ মাপা (`npx opennextjs-cloudflare build`)। ফ্রি প্ল্যানে সীমা 3 MB, $5 প্ল্যানে 10 MB (PDF ইনভয়েসের লাইব্রেরি যোগ হয়েছে)
-- [ ] ক্লায়েন্টের Cloudflare একাউন্টে `npx wrangler login`
-- [ ] লাইভ Worker-এর নাম দেখা। `wrangler.jsonc`-এর `name` (`pitstop-1216`) মিলতে হবে, নইলে ডোমেইন নতুন Worker-এ সরাতে হবে
-- [ ] Secret বসানো: `npx wrangler secret put DATABASE_URL`, `USERS` (লম্বা এলোমেলো একটা লেখা, শুধু লগইন-কুকি সাইন করার কাজে লাগে; এডমিনরা লগইন করেন নিজের username দিয়ে), পরে `RESEND_API_KEY` / `EMAIL_FROM`
+## ২. Cloudflare-এ লাইভ করা
+৬ ডিসেম্বর ২০২৬ থেকে নতুন সাইট pitstop1216.com-এ লাইভ। ক্লায়েন্টের রিপো `rnahossain/Pitstop_next`-এর `main`-এ push করলেই Cloudflare নিজে build করে সাইট আপডেট করে। ডাটাবেসে যোগাযোগ হয় Cloudflare Hyperdrive (`pitstop-db`) দিয়ে।
+- [x] Worker-এর সাইজ (১.৮ MB, ফ্রি প্ল্যানের ৩ MB সীমার নিচে), `wrangler login`, Secret (`DATABASE_URL`, `USERS`), Hyperdrive, deploy
 - [ ] Supabase থেকে টেস্টের পণ্যগুলো (১২টা পণ্য, ৯টা অপশন) মুছে ফেলা
-- [ ] `npm run deploy`, তারপর পরীক্ষা: হোম পেজ, admin লগইন, ছবি আপলোড, একটা টেস্ট অর্ডার আর টেস্ট বুকিং
-- [ ] গোলমাল হলে `npx wrangler rollback` দিয়ে আগের সাইটে ফেরা
-- [ ] সব ঠিক থাকলে: R2-এর পুরনো ছবি আর পুরনো D1 database মুছে ফেলা, `wrangler.jsonc` থেকে D1-এর লাইন আর `db:copy-d1` স্ক্রিপ্ট সরানো, পুরনো `pitstop-api` Worker আর Vercel প্রজেক্ট মুছে ফেলা
-- [ ] (ঐচ্ছিক) Cloudflare-এ GitHub কানেক্ট করা, যাতে push করলেই সাইট আপডেট হয়
-- [ ] লাইভ হওয়ার পর admin-এ প্রোফাইল পিকচার আর পণ্যের ছবি আপলোড পরীক্ষা করা (R2 শুধু Cloudflare-এ আছে, Vercel-এ ছবি আপলোড হয় না)
+- [ ] পরীক্ষা: admin লগইন, ছবি আপলোড (পণ্য আর প্রোফাইল পিকচার), একটা টেস্ট অর্ডার আর টেস্ট বুকিং
+- [ ] কয়েকদিন সব ঠিক চললে মুছে ফেলা: ক্লায়েন্টের রিপোর `old-site` শাখা, R2-এর পুরনো ছবি, পুরনো D1 database (`wrangler.jsonc` থেকে D1-এর লাইন আর `db:copy-d1` স্ক্রিপ্টসহ), পুরনো `pitstop-api` Worker, Vercel প্রজেক্ট
+- গোলমাল হলে: Cloudflare → `pitstop-1216` → Deployments থেকে আগের ভার্সনে Rollback, বা `npx wrangler rollback`
 
 ## ৩. নিরাপত্তা (ক্লায়েন্ট নিজে করবেন)
 - [ ] Vercel প্রজেক্ট মুছে ফেলা (লাইভ হওয়ার পর)। টিমে এডমিন যোগ হয়ে যাওয়ায় নতুন কোডে `admin/admin123` দিয়ে আর লগইন হয় না

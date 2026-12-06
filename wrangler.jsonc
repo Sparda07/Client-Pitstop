@@ -15,7 +15,11 @@
 
   // The database is Supabase Postgres, reached through Hyperdrive ("pitstop-db": Supabase session pooler, port 5432,
   // caching off so stock and prices are always live). A Worker cannot connect to Supabase itself (certificate issuer).
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "26827b4525e140cfadd55b1fe3474de4" }],
+  // localConnectionString is a placeholder (no password): build and deploy tools need one, and the app never
+  // uses HYPERDRIVE outside production (src/db/client.ts), so nothing connects to it.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "26827b4525e140cfadd55b1fe3474de4", "localConnectionString": "postgres://local:local@127.0.0.1:5432/local" }
+  ],
   // DATABASE_URL (secret) is still set: scripts, `next dev` and Vercel connect with it directly.
   // OLD D1 database: the site no longer uses it. Only `npm run db:copy-d1` reads it. Remove after the data is copied.
   "d1_databases": [
