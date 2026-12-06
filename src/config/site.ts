@@ -18,6 +18,9 @@ export interface SiteInfo {
   hours: string;
   /** weekdays the shop is closed, 0 = Sunday … 6 = Saturday; the booking calendar greys these out */
   closedDays: number[];
+  /** opening and closing hour (24-hour clock), used for the "Open now" badge */
+  opens: number;
+  closes: number;
   /** show "Only few left" at or below this number */
   lowStockAt: number;
   /** what the map at the bottom of the page shows: the shop's name/address, or "latitude,longitude" for an exact pin */
@@ -57,6 +60,8 @@ export const SITE: SiteInfo = {
   locationNote: "",
   hours: "Thu–Mon 11:00AM – 10:00PM · Tues, Wed closed",
   closedDays: [2, 3], // Tuesday and Wednesday – keep in step with "hours" above
+  opens: 11, // 11:00 AM – keep in step with "hours" above
+  closes: 22, // 10:00 PM
   lowStockAt: 5, // show "Only few left" at or below this number
   // Map pin (Home, About us and Contact pages). This finds the shop's own Google Maps listing
   // (https://maps.app.goo.gl/2cEHruGxGoEyxzYE9). For an exact spot you can also use "23.7905616,90.3649201".
