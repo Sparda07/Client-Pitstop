@@ -183,3 +183,33 @@
 @media (prefers-reduced-motion: reduce) {
   .glitch, .glitch::before, .glitch::after { animation: none; }
 }
+
+/* Big PITSTOP wordmark in the Contact page footer: black letters with a faint edge.
+   Hover (or tap) makes them blink yellow like a sign, one letter after another. */
+.wordmark-letter {
+  color: #030303;
+  text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1); /* faint top edge so black letters read on the dark panel */
+  transition: color 0.4s, text-shadow 0.4s;
+}
+.wordmark:hover .wordmark-letter,
+.wordmark[data-lit] .wordmark-letter {
+  animation: sign-blink 1.4s infinite steps(1);
+  animation-delay: var(--d);
+}
+@keyframes sign-blink {
+  0%, 30%, 38%, 62%, 100% {
+    color: var(--color-brand);
+    text-shadow: 0 0 18px rgba(253, 190, 10, 0.55), 0 0 60px rgba(253, 190, 10, 0.35);
+  }
+  26%, 34%, 56% {
+    color: #030303;
+    text-shadow: 0 0 2px rgba(253, 190, 10, 0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark:hover .wordmark-letter,
+  .wordmark[data-lit] .wordmark-letter {
+    animation: none;
+    color: var(--color-brand);
+  }
+}

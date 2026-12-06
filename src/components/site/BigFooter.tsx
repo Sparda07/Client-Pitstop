@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/config/site";
 import { tel } from "@/lib/format";
 
@@ -18,7 +18,7 @@ const item = "block w-fit text-[.95rem] text-soft no-underline transition-colors
 
 /**
  * Large footer (Contact page): shop details on top and a giant PITSTOP wordmark at the bottom.
- * While it scrolls into view the wordmark rises and its letters fill with the workshop photo.
+ * The wordmark rises as it scrolls into view; its black letters blink yellow on hover (or a tap).
  */
 export function BigFooter() {
   const ref = useRef<HTMLElement>(null);
@@ -29,13 +29,18 @@ export function BigFooter() {
   const { scrollYProgress: w } = useScroll({ target: word, offset: ["start end", "end end"] });
 
   const wordY = useTransform(w, [0, 1], still ? ["0%", "0%"] : ["45%", "0%"]);
-  // (a function, not a range: motion would hand a range-mapped opacity to the browser's scroll timeline, which mis-times it here)
-  const solid = useTransform(w, (v) => (still ? 0 : Math.min(1, Math.max(0, (0.9 - v) / 0.55))));
-  const panX = useTransform(w, [0, 1], still ? ["50%", "50%"] : ["15%", "60%"]);
   const infoY = useTransform(p, [0, 0.6], still ? [0, 0] : [60, 0]);
   const infoOpacity = useTransform(p, [0.1, 0.55], still ? [1, 1] : [0, 1]);
 
   const year = new Date().getFullYear();
+
+  // touch screens have no hover: a tap lights the wordmark for a moment
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    if (!lit) return;
+    const t = setTimeout(() => setLit(false), 2800);
+    return () => clearTimeout(t);
+  }, [lit]);
 
   return (
     <footer ref={ref} className="bg-page px-3 pt-3 pb-3 max-[560px]:px-2">
@@ -100,18 +105,19 @@ export function BigFooter() {
           </div>
         </motion.div>
 
-        {/* giant wordmark: solid at first, then the photo shows through the letters */}
+        {/* giant wordmark: black letters that blink yellow on hover */}
         <div ref={word} aria-hidden="true" className="relative px-[2.5%] [container-type:inline-size]">
-          <motion.div style={{ y: wordY }} className="relative text-[25cqw] leading-[.74] font-black tracking-[-.045em] select-none">
-            <motion.span
-              style={{ backgroundPositionX: panX }}
-              className="block bg-[url(/images/hero.jpg)] [background-size:auto_160%] bg-clip-text bg-center pt-[.06em] text-transparent [-webkit-background-clip:text]"
-            >
-              PITSTOP
-            </motion.span>
-            <motion.span style={{ opacity: solid }} className="absolute inset-0 block pt-[.06em] text-[#ececec]">
-              PITSTOP
-            </motion.span>
+          <motion.div
+            style={{ y: wordY }}
+            data-lit={lit || undefined}
+            onClick={() => setLit(true)}
+            className="wordmark relative cursor-default pt-[.06em] text-[24.4cqw] whitespace-nowrap leading-[.74] font-black tracking-[-.045em] select-none"
+          >
+            {"PITSTOP".split("").map((ch, i) => (
+              <span key={i} className="wordmark-letter" style={{ "--d": `${i * 0.08}s` } as React.CSSProperties}>
+                {ch}
+              </span>
+            ))}
           </motion.div>
         </div>
 
