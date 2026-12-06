@@ -1,7 +1,7 @@
 // Database tables (PostgreSQL on Supabase). Same tables and columns as the original D1 schema.
 // Change a table here, then run `npm run db:generate` to write the SQL migration into drizzle/.
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { BikeSpec } from "@/modules/bikes/types";
 import type { OrderItem } from "@/modules/orders/types";
 import type { PurchaseItem } from "@/modules/purchases/types";
@@ -138,6 +138,30 @@ export const bookings = pgTable("bookings", {
   createdAt: createdAt(),
 }).enableRLS();
 
+/** Admin team: who can log in to /admin, with their role and profile. Passwords are stored hashed (see modules/staff/password.ts). */
+export const staff = pgTable(
+  "staff",
+  {
+    id: id(),
+    /** login name; unique, case ignored */
+    username: text("username").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    /** super | admin */
+    role: text("role").notNull().default("admin"),
+    fullName: text("full_name").notNull().default(""),
+    email: text("email").notNull().default(""),
+    phone: text("phone").notNull().default(""),
+    age: integer("age"),
+    address: text("address").notNull().default(""),
+    about: text("about").notNull().default(""),
+    /** false = blocked from logging in */
+    active: boolean("active").notNull().default(true),
+    lastLogin: timestamp("last_login", { mode: "string", precision: 0 }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("staff_username").on(sql`lower(${t.username})`)],
+).enableRLS();
+
 export type ProductRow = typeof products.$inferSelect;
 export type VariantRow = typeof variants.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
@@ -145,3 +169,4 @@ export type SupplierRow = typeof suppliers.$inferSelect;
 export type PurchaseRow = typeof purchases.$inferSelect;
 export type UsedBikeRow = typeof usedBikes.$inferSelect;
 export type BookingRow = typeof bookings.$inferSelect;
+export type StaffRow = typeof staff.$inferSelect;

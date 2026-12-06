@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { btn } from "@/components/admin/styles";
+import type { Me } from "@/modules/staff/types";
 import { api, errorText } from "../api-client";
 
 /** Team login screen. Shakes on a wrong password. */
-export function LoginForm({ onLogin }: { onLogin: (user: string) => void }) {
+export function LoginForm({ onLogin }: { onLogin: (me: Me) => void }) {
   const [message, setMessage] = useState("");
   const [shake, setShake] = useState(false);
 
@@ -13,7 +14,7 @@ export function LoginForm({ onLogin }: { onLogin: (user: string) => void }) {
     e.preventDefault();
     setMessage("");
     try {
-      onLogin((await api<{ user: string }>("/login", { method: "POST", body: Object.fromEntries(new FormData(e.currentTarget)) })).user);
+      onLogin(await api<Me>("/login", { method: "POST", body: Object.fromEntries(new FormData(e.currentTarget)) }));
     } catch (err) {
       setMessage(errorText(err));
       setShake(false);
@@ -30,7 +31,7 @@ export function LoginForm({ onLogin }: { onLogin: (user: string) => void }) {
         <img src="/logo.png" alt="PitStop 1216" className="h-[34px] justify-self-start" />
         <h1 className="text-[1.4rem] font-medium">Team login</h1>
         <label>
-          Name
+          Username
           <input name="user" autoComplete="username" required />
         </label>
         <label>

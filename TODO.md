@@ -23,7 +23,7 @@
 - [ ] Worker bundle-এর সাইজ মাপা (`npx opennextjs-cloudflare build`)। ফ্রি প্ল্যানে সীমা 3 MB, $5 প্ল্যানে 10 MB (PDF ইনভয়েসের লাইব্রেরি যোগ হয়েছে)
 - [ ] ক্লায়েন্টের Cloudflare একাউন্টে `npx wrangler login`
 - [ ] লাইভ Worker-এর নাম দেখা। `wrangler.jsonc`-এর `name` (`pitstop-1216`) মিলতে হবে, নইলে ডোমেইন নতুন Worker-এ সরাতে হবে
-- [ ] Secret বসানো: `npx wrangler secret put DATABASE_URL`, `USERS` (শক্ত পাসওয়ার্ড), পরে `RESEND_API_KEY` / `EMAIL_FROM`
+- [ ] Secret বসানো: `npx wrangler secret put DATABASE_URL`, `USERS` (লম্বা এলোমেলো একটা লেখা, শুধু লগইন-কুকি সাইন করার কাজে লাগে; এডমিনরা লগইন করেন নিজের username দিয়ে), পরে `RESEND_API_KEY` / `EMAIL_FROM`
 - [ ] Supabase থেকে টেস্টের পণ্যগুলো (১২টা পণ্য, ৯টা অপশন) মুছে ফেলা
 - [ ] `npm run deploy`, তারপর পরীক্ষা: হোম পেজ, admin লগইন, ছবি আপলোড, একটা টেস্ট অর্ডার আর টেস্ট বুকিং
 - [ ] গোলমাল হলে `npx wrangler rollback` দিয়ে আগের সাইটে ফেরা
@@ -31,4 +31,5 @@
 - [ ] (ঐচ্ছিক) Cloudflare-এ GitHub কানেক্ট করা, যাতে push করলেই সাইট আপডেট হয়
 
 ## ৫. নিরাপত্তা
-- [ ] Vercel-এর `USERS` বদলানো (এখনো `admin/admin123` দিয়ে লগইন করা যায়), অথবা Vercel প্রজেক্ট মুছে ফেলা
+- [ ] Vercel প্রজেক্ট মুছে ফেলা (লাইভ হওয়ার পর)। টিমে এডমিন যোগ হয়ে যাওয়ায় নতুন কোডে `admin/admin123` দিয়ে আর লগইন হয় না
+- [ ] তিনজন এডমিনের ৪ সংখ্যার পাসওয়ার্ড বদলে শক্ত পাসওয়ার্ড দেওয়া (প্রত্যেকে My profile → Change password থেকে)

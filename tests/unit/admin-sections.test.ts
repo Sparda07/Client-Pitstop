@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { searchAll } from "@/modules/admin/search";
-import { sectionFromPath, SECTIONS } from "@/modules/admin/sections";
+import { sectionFromPath, SECTIONS, sectionsFor } from "@/modules/admin/sections";
 import type { Order } from "@/modules/orders/types";
 
 describe("sections", () => {
@@ -9,7 +9,12 @@ describe("sections", () => {
     expect(sectionFromPath("/admin/orders")).toBe("orders");
     expect(sectionFromPath("/admin/orders/")).toBe("orders");
     expect(sectionFromPath("/admin/nope")).toBe("dashboard");
-    expect(SECTIONS.map((s) => s.key)).toEqual(["dashboard", "orders", "bookings", "products", "bikes", "customers", "suppliers", "reports", "settings"]);
+    expect(SECTIONS.map((s) => s.key)).toEqual(["dashboard", "orders", "bookings", "products", "bikes", "customers", "suppliers", "reports", "settings", "team", "profile"]);
+  });
+  test("only a super admin sees Team", () => {
+    expect(sectionsFor("super").map((s) => s.key)).toContain("team");
+    expect(sectionsFor("admin").map((s) => s.key)).not.toContain("team");
+    expect(sectionsFor("admin").map((s) => s.key)).toContain("profile");
   });
 });
 

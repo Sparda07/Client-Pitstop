@@ -17,6 +17,9 @@ import { ReportsSection } from "@/modules/overview/components/ReportsSection";
 import { ProductsTab } from "@/modules/products/components/ProductsTab";
 import type { AdminProduct } from "@/modules/products/types";
 import { SettingsTab } from "@/modules/settings/components/SettingsTab";
+import { ProfileSection } from "@/modules/staff/components/ProfileSection";
+import { TeamSection } from "@/modules/staff/components/TeamSection";
+import type { Me } from "@/modules/staff/types";
 import { SuppliersTab } from "@/modules/suppliers/components/SuppliersTab";
 import { api, errorText, LOGOUT_EVENT, type Toast } from "./api-client";
 import { LoginForm } from "./components/LoginForm";
@@ -25,7 +28,7 @@ import { SearchBox } from "./components/SearchBox";
 import { Sidebar, type Badges } from "./components/Sidebar";
 import { Toasts, type ToastItem } from "./components/Toasts";
 import type { Intent } from "./intents";
-import { pathOf, SECTIONS, sectionFromPath, type SectionKey } from "./sections";
+import { pathOf, SECTIONS, sectionFromPath, sectionsFor, type SectionKey } from "./sections";
 
 const COLLAPSE_KEY = "admin.sidebar";
 
@@ -35,8 +38,10 @@ const COLLAPSE_KEY = "admin.sidebar";
  */
 export function AdminApp() {
   const pathname = usePathname();
-  const section = sectionFromPath(pathname);
-  const [user, setUser] = useState<string | null | undefined>(undefined); // undefined = checking, null = logged out
+  const [user, setUser] = useState<Me | null | undefined>(undefined); // undefined = checking, null = logged out
+  const asked = sectionFromPath(pathname);
+  // Team is for super admins; anyone else who opens /admin/team sees the dashboard
+  const section: SectionKey = user && !sectionsFor(user.role).some((s) => s.key === asked) ? "dashboard" : asked;
   const [items, setItems] = useState<AdminProduct[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -73,8 +78,8 @@ export function AdminApp() {
 
   useEffect(() => {
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
-    api<{ user: string }>("/me")
-      .then((d) => setUser(d.user))
+    api<Me>("/me")
+      .then(setUser)
       .catch(() => setUser(null));
   }, []);
   useEffect(() => {
@@ -130,7 +135,7 @@ export function AdminApp() {
     products: { n: items.filter((p) => adminStock(p) !== "in").length, tone: "warn" },
   };
   const title = SECTIONS.find((s) => s.key === section)!.label;
-  const sidebar = { section, go: (k: SectionKey) => go(k), badges, user, onLogout: logout };
+  const sidebar = { section, sections: sectionsFor(user.role), go: (k: SectionKey) => go(k), badges, me: user, onLogout: logout };
 
   const content: Record<SectionKey, React.ReactNode> = {
     dashboard: <DashboardPage go={go} toast={toast} onOrdersChanged={() => (loadOrders(true), loadProducts())} />,
@@ -142,6 +147,8 @@ export function AdminApp() {
     suppliers: <SuppliersTab products={items} toast={toast} reloadProducts={loadProducts} intent={intentFor("suppliers")} onIntentDone={intentDone} />,
     reports: <ReportsSection toast={toast} />,
     settings: <SettingsTab toast={toast} />,
+    team: <TeamSection me={user} toast={toast} />,
+    profile: <ProfileSection me={user} toast={toast} onNameChange={(name) => setUser((u) => (u ? { ...u, name } : u))} />,
   };
 
   return (

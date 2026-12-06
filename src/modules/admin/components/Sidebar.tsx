@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Icon } from "@/components/admin/icons";
+import { ROLE_LABEL, type Me } from "@/modules/staff/types";
 import { SECTIONS, type SectionKey } from "../sections";
 
 export type Badges = Partial<Record<SectionKey, { n: number; tone: "danger" | "warn" | "brand" }>>;
@@ -11,9 +12,11 @@ const SLIDE = { type: "spring", stiffness: 420, damping: 36 } as const;
 
 interface Props {
   section: SectionKey;
+  /** the sections this person may open */
+  sections: readonly (typeof SECTIONS)[number][];
   go: (key: SectionKey) => void;
   badges: Badges;
-  user: string;
+  me: Me;
   onLogout: () => void;
   collapsed?: boolean;
   onToggle?: () => void;
@@ -22,7 +25,7 @@ interface Props {
 }
 
 /** Left menu: logo, sections with live counts, and the user / log out at the bottom. */
-export function Sidebar({ section, go, badges, user, onLogout, collapsed = false, onToggle, drawer = false }: Props) {
+export function Sidebar({ section, sections, go, badges, me, onLogout, collapsed = false, onToggle, drawer = false }: Props) {
   const slim = collapsed && !drawer;
   return (
     <nav aria-label="Admin" className={`flex h-full flex-col gap-1 border-r border-line bg-[#0a0a0a] py-4 ${slim ? "w-[76px] px-3" : "w-[248px] px-4"} transition-[width] duration-300`}>
@@ -38,7 +41,7 @@ export function Sidebar({ section, go, badges, user, onLogout, collapsed = false
       </div>
 
       <ul className="m-0 grid list-none gap-1 p-0">
-        {SECTIONS.map((s) => {
+        {sections.map((s) => {
           const active = s.key === section;
           const b = badges[s.key];
           return (
@@ -81,8 +84,20 @@ export function Sidebar({ section, go, badges, user, onLogout, collapsed = false
           {!slim && "View website"}
         </a>
         <div className={`flex items-center gap-2 rounded-[12px] py-2 ${slim ? "flex-col" : "px-2"}`}>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-[.8rem] font-bold text-black uppercase">{user.slice(0, 1)}</span>
-          {!slim && <span className="min-w-0 flex-1 truncate text-[.88rem] text-ink">{user}</span>}
+          <button
+            type="button"
+            onClick={() => go("profile")}
+            title="My profile"
+            className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent p-0 text-left font-sans ${slim ? "" : "flex-1"}`}
+          >
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-[.8rem] font-bold text-black uppercase">{me.name.slice(0, 1)}</span>
+            {!slim && (
+              <span className="grid min-w-0 flex-1 leading-[1.25]">
+                <span className="truncate text-[.88rem] text-ink">{me.name}</span>
+                <span className={`text-[.7rem] font-medium ${me.role === "super" ? "text-brand" : "text-muted"}`}>{ROLE_LABEL[me.role]}</span>
+              </span>
+            )}
+          </button>
           <button
             onClick={onLogout}
             aria-label="Log out"

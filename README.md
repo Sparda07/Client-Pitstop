@@ -56,6 +56,7 @@ src/
     dashboard/    Admin Dashboard numbers (compute.ts) and its cards and chart
     invoices/     PDF invoices (pdf-lib)
     auth/         Admin login sessions
+    staff/        Admin team: super admins and admins, hashed passwords, My profile, Team section
     cart/         Cart, checkout and "order placed" drawer
     contact/      Booking, contact and enquiry forms (POST to /api/bookings and /api/contact)
     email/        Email templates + sending through Resend
@@ -94,6 +95,7 @@ scripts/          Screenshot + compare tools (npm run verify:ui)
 | `npm run test:smoke` | API tests (needs `npm run dev` running; changes the local database) |
 | `npm run db:migrate` | Create/update the tables in the database `DATABASE_URL` points to |
 | `npm run db:seed` | Load the demo data (local database only; wipes it first) |
+| `STAFF_PASSWORD=... npm run staff:add -- <username> <super\|admin>` | Add a team member, or reset someone's password (normally done in the admin under Team) |
 | `npm run db:generate` | After changing `src/db/schema.ts`: write the new migration into `drizzle/` |
 | `npm run db:copy-d1` | One-time copy of the old Cloudflare D1 data into Postgres (see the top of `scripts/db/copy-from-d1.ts`) |
 | `npm run typecheck` | TypeScript check |
@@ -121,6 +123,15 @@ To work on the local test database instead, swap in the commented `DATABASE_URL=
 
 Local test database, first run: `npm run db:local` in one terminal, then `npm run db:migrate` and `npm run db:seed`, then `npm run dev`.
 Stop the local database with Ctrl+C. If it ever refuses to start, delete the `.pglite` folder and repeat the first-run steps.
+
+## Admin team and logins
+
+- Everyone who uses `/admin` is a team member (table `staff`), with their own username and password (stored hashed).
+- **Super admin**: everything, plus the **Team** section to add, edit, block or remove members and set their role.
+  **Admin**: everything except Team. Everyone has **My profile** (name, age, email, phone, address, password).
+- There is always at least one active super admin, and nobody can remove, block or demote themselves.
+- `USERS` (secret) signs the login cookie. While the team is still empty it also works as a login (`name:password`),
+  so the very first super admin can get in; once a team member exists, only team members can log in.
 
 ## Production (Supabase)
 

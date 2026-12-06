@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
 import { btn } from "@/components/site/styles";
+import { SuccessBurst } from "@/components/site/SuccessBurst";
 import { taka } from "@/lib/format";
 import { useCart } from "./CartContext";
 import { cartBody, cartFooter, cartRow, cartSum, cartTotalRow } from "./styles";
@@ -13,8 +15,10 @@ export function OrderDone() {
   return (
     <>
       <div className={cartBody}>
-        <div className="grid gap-[.6rem] pt-4 text-center">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-[1.8rem] text-black">✓</div>
+        <div className="grid gap-[.6rem] pt-2 text-center">
+          <SuccessBurst size={84} />
+          {/* the text rises in once the badge has popped */}
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.45 }} className="grid gap-[.6rem]">
           <h3 className="text-[1.5rem] font-light">Thank you, {(o.name || "").split(" ")[0]}!</h3>
           <p>
             Your order number is <b>{o.orderNo}</b>.
@@ -56,6 +60,7 @@ export function OrderDone() {
               <b>{taka(o.total)}</b>
             </div>
           </div>
+          </motion.div>
         </div>
       </div>
       <footer className={cartFooter}>
