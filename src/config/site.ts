@@ -25,6 +25,8 @@ export interface SiteInfo {
   lowStockAt: number;
   /** what the map at the bottom of the page shows: the shop's name/address, or "latitude,longitude" for an exact pin */
   mapQuery: string;
+  /** the shop's own Google Maps link ("Open in Google Maps") */
+  mapLink: string;
 }
 
 export interface Service {
@@ -66,6 +68,7 @@ export const SITE: SiteInfo = {
   // Map pin (Home, About us and Contact pages). This finds the shop's own Google Maps listing
   // (https://maps.app.goo.gl/2cEHruGxGoEyxzYE9). For an exact spot you can also use "23.7905616,90.3649201".
   mapQuery: "PitStop1216, North Pirerbag, Dhaka 1216",
+  mapLink: "https://maps.app.goo.gl/2cEHruGxGoEyxzYE9",
 };
 
 export const SERVICES: Service[] = [

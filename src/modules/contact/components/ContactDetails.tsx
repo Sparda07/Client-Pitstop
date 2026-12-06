@@ -28,7 +28,7 @@ function Card({ icon, title, children }: { icon: keyof typeof ICONS; title: stri
           {ICONS[icon]}
         </svg>
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <b className="text-[.78rem] font-semibold tracking-[.12em] text-brand uppercase">{title}</b>
         {children}
       </div>
@@ -65,9 +65,48 @@ export function ContactDetails() {
           <span className="text-ink">{SITE.address}</span>
           {SITE.locationNote && <span className="font-bn font-normal">{SITE.locationNote}</span>}
           <span className="text-[.88rem] text-muted">{SITE.hours}</span>
-          <a href={directions} target="_blank" rel="noopener noreferrer" className="mt-1 w-fit text-[.9rem] font-medium text-brand hover:underline">
-            Get directions →
+          {/* the shop on Google Maps */}
+          <a
+            href={SITE.mapLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open PitStop 1216 in Google Maps"
+            className="group/map relative mt-3 block h-[170px] overflow-hidden rounded-[12px] border border-white/10"
+          >
+            <iframe
+              title={`Map: ${SITE.name}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(SITE.mapQuery)}&z=15&output=embed`}
+              loading="lazy"
+              tabIndex={-1}
+              referrerPolicy="no-referrer-when-downgrade"
+              className="pointer-events-none absolute inset-0 h-full w-full border-0 [filter:brightness(.88)_saturate(.9)] transition-[filter] duration-500 group-hover/map:[filter:none]"
+            />
+            <span className="absolute right-2 bottom-2 rounded-full bg-black/75 px-3 py-1 text-[.75rem] font-medium text-ink backdrop-blur-sm transition-colors group-hover/map:bg-brand group-hover/map:text-black">
+              View larger map ↗
+            </span>
           </a>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href={SITE.mapLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-brand px-3.5 py-2 text-[.85rem] font-semibold text-black transition-[filter] hover:brightness-110"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
+                <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" />
+                <circle cx="12" cy="9" r="2.5" />
+              </svg>
+              Open in Google Maps
+            </a>
+            <a
+              href={directions}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center rounded-[10px] border border-white/15 px-3.5 py-2 text-[.85rem] font-medium text-ink transition-colors hover:border-brand hover:text-brand"
+            >
+              Get directions
+            </a>
+          </div>
         </Card>
       </div>
       <ContactForm />
