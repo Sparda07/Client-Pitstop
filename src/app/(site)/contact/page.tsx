@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LocationMap } from "@/components/site/LocationMap";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
 import { Reveal } from "@/components/site/motion/Reveal";
@@ -19,7 +18,6 @@ export default function ContactPage() {
           <ContactDetails />
         </Reveal>
       </Section>
-      <LocationMap />
     </>
   );
 }
