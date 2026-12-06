@@ -74,7 +74,7 @@ export function TeamSection({ me, toast }: { me: Me; toast: Toast }) {
                   className={`relative grid gap-3 rounded-[16px] border bg-panel p-5 ${m.active ? "border-line" : "border-dashed border-line opacity-60"}`}
                 >
                   <div className="flex items-center gap-3">
-                    <Avatar name={m.fullName || m.username} size="h-12 w-12 text-[1.05rem]" />
+                    <Avatar name={m.fullName || m.username} src={m.avatar} size="h-12 w-12 text-[1.05rem]" />
                     <div className="grid min-w-0 flex-1">
                       <b className="truncate font-semibold text-ink">
                         {m.fullName || m.username}

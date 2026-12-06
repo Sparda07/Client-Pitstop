@@ -168,6 +168,8 @@ export const staff = pgTable(
     age: integer("age"),
     address: text("address").notNull().default(""),
     about: text("about").notNull().default(""),
+    /** profile picture URL ("/img/avatar-….jpg"), "" = none */
+    avatar: text("avatar").notNull().default(""),
     /** false = blocked from logging in */
     active: boolean("active").notNull().default(true),
     lastLogin: timestamp("last_login", { mode: "string", precision: 0 }),

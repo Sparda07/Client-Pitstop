@@ -15,11 +15,15 @@ async function bucket() {
   return photos;
 }
 
-/** Saves a JPEG and returns its public URL ("/img/<uuid>.jpg"). */
-export async function savePhoto(data: ArrayBuffer): Promise<string> {
-  const key = crypto.randomUUID() + ".jpg";
+/** Saves a JPEG and returns its public URL ("/img/<key>"); the key is a new random name unless given. */
+export async function savePhoto(data: ArrayBuffer, key = crypto.randomUUID() + ".jpg"): Promise<string> {
   await (await bucket()).put(key, data, { httpMetadata: { contentType: "image/jpeg" } });
   return "/img/" + key;
+}
+
+/** Deletes one photo from R2 (does nothing when the site runs without R2). */
+export async function deletePhoto(key: string): Promise<void> {
+  await (await getEnv()).PHOTOS?.delete(key);
 }
 
 export async function getPhoto(key: string) {

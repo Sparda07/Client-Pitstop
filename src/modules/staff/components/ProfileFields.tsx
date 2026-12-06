@@ -39,8 +39,13 @@ export function ProfileFields({ value }: { value?: Partial<Profile> }) {
   );
 }
 
-/** Initials in a yellow circle. */
-export function Avatar({ name, size = "h-10 w-10 text-[.95rem]" }: { name: string; size?: string }) {
+/** The profile picture, or initials in a yellow circle when there is none. */
+export function Avatar({ name, src = "", size = "h-10 w-10 text-[.95rem]" }: { name: string; src?: string; size?: string }) {
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small square JPEG from R2, already the right size
+      <img src={src} alt="" className={`shrink-0 rounded-full bg-panel object-cover ring-2 ring-brand/70 ${size}`} />
+    );
   const initials =
     name
       .split(/\s+/)

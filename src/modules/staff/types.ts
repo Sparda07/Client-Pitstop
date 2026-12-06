@@ -23,6 +23,8 @@ export interface Member extends Profile {
   username: string;
   role: Role;
   active: boolean;
+  /** profile picture URL, "" = none (initials are shown) */
+  avatar: string;
   /** stored UTC "YYYY-MM-DD HH:MM:SS" */
   created_at: string;
   last_login: string | null;
@@ -34,4 +36,6 @@ export interface Me {
   user: string;
   role: Role;
   name: string;
+  /** profile picture URL, "" = none */
+  avatar: string;
 }

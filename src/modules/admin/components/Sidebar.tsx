@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Icon } from "@/components/admin/icons";
+import { Avatar } from "@/modules/staff/components/ProfileFields";
 import { ROLE_LABEL, type Me } from "@/modules/staff/types";
 import { SECTIONS, type SectionKey } from "../sections";
 
@@ -90,7 +91,7 @@ export function Sidebar({ section, sections, go, badges, me, onLogout, collapsed
             title="My profile"
             className={`flex min-w-0 cursor-pointer items-center gap-2 rounded-[10px] border-0 bg-transparent p-0 text-left font-sans ${slim ? "" : "flex-1"}`}
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-[.8rem] font-bold text-black uppercase">{me.name.slice(0, 1)}</span>
+            <Avatar name={me.name} src={me.avatar} size="h-8 w-8 text-[.8rem]" />
             {!slim && (
               <span className="grid min-w-0 flex-1 leading-[1.25]">
                 <span className="truncate text-[.88rem] text-ink">{me.name}</span>

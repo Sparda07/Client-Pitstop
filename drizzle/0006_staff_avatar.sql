@@ -1,0 +1,1 @@
+ALTER TABLE "staff" ADD COLUMN "avatar" text DEFAULT '' NOT NULL;

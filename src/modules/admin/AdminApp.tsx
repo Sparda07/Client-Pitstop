@@ -165,7 +165,7 @@ export function AdminApp() {
     reports: <ReportsSection toast={toast} />,
     settings: <SettingsTab toast={toast} />,
     team: <TeamSection me={user} toast={toast} />,
-    profile: <ProfileSection me={user} toast={toast} onNameChange={(name) => setUser((u) => (u ? { ...u, name } : u))} />,
+    profile: <ProfileSection me={user} toast={toast} onMeChange={(patch) => setUser((u) => (u ? { ...u, ...patch } : u))} />,
   };
 
   return (

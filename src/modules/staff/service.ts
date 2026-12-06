@@ -4,6 +4,8 @@ import { getDb } from "@/db/client";
 import { staff, type StaffRow } from "@/db/schema";
 import { HttpError } from "@/lib/http";
 import { isValidLogin } from "@/modules/auth/session";
+import { deletePhoto, savePhoto } from "@/modules/media/repository";
+import { avatarKey, isJpeg, MAX_AVATAR_BYTES } from "./avatar";
 import { hashPassword, verifyPassword } from "./password";
 import { checkChange, type Change } from "./rules";
 import type { Me, Member, Profile, Role } from "./types";
@@ -17,6 +19,7 @@ export const toMember = (r: StaffRow): Member => ({
   username: r.username,
   role: r.role as Role,
   active: r.active,
+  avatar: r.avatar,
   fullName: r.fullName,
   email: r.email,
   phone: r.phone,
@@ -32,6 +35,7 @@ const toMe = (r: StaffRow): Me => ({
   user: r.username,
   role: r.role as Role,
   name: r.fullName || r.username,
+  avatar: r.avatar,
 });
 
 async function teamSize(): Promise<number> {
@@ -47,7 +51,7 @@ async function byUsername(username: string): Promise<StaffRow | undefined> {
   return row;
 }
 
-const setupLogin = (username: string): Me => ({ id: null, user: username, role: "super", name: username });
+const setupLogin = (username: string): Me => ({ id: null, user: username, role: "super", name: username, avatar: "" });
 
 /**
  * Checks a login. Team members log in with their own password.
@@ -182,4 +186,37 @@ export async function changeOwnPassword(me: Me, current: string, next: string): 
     .update(staff)
     .set({ passwordHash: await hashPassword(next) })
     .where(eq(staff.id, row.id));
+}
+
+/** Replaces the own profile picture with a square JPEG made in the browser; the old one is deleted. */
+export async function setOwnAvatar(me: Me, data: ArrayBuffer): Promise<Member> {
+  const row = await getRow(ownId(me));
+  if (!data.byteLength) throw new HttpError(400, "No image received");
+  if (data.byteLength > MAX_AVATAR_BYTES) throw new HttpError(413, "Image too large");
+  if (!isJpeg(data)) throw new HttpError(400, "Please choose a photo (JPEG)");
+  const url = await savePhoto(data, `avatar-${row.id}-${crypto.randomUUID()}.jpg`);
+  const db = await getDb();
+  const [updated] = await db.update(staff).set({ avatar: url }).where(eq(staff.id, row.id)).returning();
+  await dropAvatar(row.avatar);
+  return toMember(updated);
+}
+
+/** Removes the own profile picture (initials are shown again). */
+export async function clearOwnAvatar(me: Me): Promise<Member> {
+  const row = await getRow(ownId(me));
+  const db = await getDb();
+  const [updated] = await db.update(staff).set({ avatar: "" }).where(eq(staff.id, row.id)).returning();
+  await dropAvatar(row.avatar);
+  return toMember(updated);
+}
+
+/** Deletes an old picture from R2; a failure only leaves an unused file behind, so it is logged, not shown. */
+async function dropAvatar(url: string): Promise<void> {
+  const key = avatarKey(url);
+  if (!key) return;
+  try {
+    await deletePhoto(key);
+  } catch (e) {
+    console.error("[avatar] could not delete", key, e);
+  }
 }

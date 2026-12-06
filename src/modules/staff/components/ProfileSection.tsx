@@ -7,12 +7,13 @@ import { formatDateTime, formatDay } from "@/lib/dates";
 import { FormSkeleton } from "@/components/admin/Skeleton";
 import { api, errorText, peek, type Toast } from "@/modules/admin/api-client";
 import { ROLE_LABEL, type Me, type Member } from "../types";
-import { Avatar, ProfileFields } from "./ProfileFields";
+import { AvatarPicker } from "./AvatarPicker";
+import { ProfileFields } from "./ProfileFields";
 
 const card = "rounded-[16px] border border-line bg-panel p-6 max-[560px]:p-4";
 
 /** "My profile": every team member's own details and password. */
-export function ProfileSection({ me, toast, onNameChange }: { me: Me; toast: Toast; onNameChange: (name: string) => void }) {
+export function ProfileSection({ me, toast, onMeChange }: { me: Me; toast: Toast; onMeChange: (patch: Partial<Me>) => void }) {
   const [p, setP] = useState<Member | null>(() => peek<Member>("/profile") ?? null);
   const [busy, setBusy] = useState(false);
 
@@ -41,7 +42,7 @@ export function ProfileSection({ me, toast, onNameChange }: { me: Me; toast: Toa
         body: Object.fromEntries(new FormData(e.currentTarget)),
       });
       setP(saved);
-      onNameChange(saved.fullName || saved.username);
+      onMeChange({ name: saved.fullName || saved.username });
       toast("Profile saved");
     } catch (err) {
       toast(errorText(err), true);
@@ -73,7 +74,14 @@ export function ProfileSection({ me, toast, onNameChange }: { me: Me; toast: Toa
       <div className={`${card} relative overflow-hidden`}>
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full bg-brand/10 blur-[70px]" />
         <div className="relative flex flex-wrap items-center gap-5">
-          <Avatar name={name} size="h-20 w-20 text-[1.6rem]" />
+          <AvatarPicker
+            member={p}
+            toast={toast}
+            onSaved={(m) => {
+              setP(m);
+              onMeChange({ avatar: m.avatar });
+            }}
+          />
           <div className="grid min-w-0 flex-1 gap-1">
             <h2 className="truncate text-[1.5rem] font-semibold">{name}</h2>
             <p className="text-[.9rem] text-muted">@{p.username}</p>
