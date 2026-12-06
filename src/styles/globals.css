@@ -136,3 +136,50 @@
 @keyframes slidein {
   from { transform: translateX(30px); opacity: 0; }
 }
+
+/* Glitch on the big service numbers: mostly still, a short burst every few seconds, faster on hover.
+   Two coloured copies (from data-text) are cut into slices and shifted sideways. */
+.glitch {
+  position: relative;
+  display: inline-block;
+  animation: glitch-skew 4s infinite steps(1);
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(100% 0 0 0);
+  animation: inherit;
+  animation-name: glitch-a;
+}
+.glitch::before { color: #ff2e63; left: 2px; }
+.glitch::after { color: #29e3ff; left: -2px; animation-name: glitch-b; }
+.glitch:hover { animation-duration: 0.9s; }
+@keyframes glitch-skew {
+  0%, 89%, 100% { transform: none; }
+  90% { transform: skewX(-8deg) translateX(-2px); }
+  92% { transform: skewX(6deg) translateX(2px); }
+  94% { transform: none; }
+  96% { transform: skewX(-3deg); }
+}
+@keyframes glitch-a {
+  0%, 88%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  89% { clip-path: inset(8% 0 62% 0); transform: translate(-5px, 0); }
+  91% { clip-path: inset(52% 0 22% 0); transform: translate(5px, 0); }
+  93% { clip-path: inset(30% 0 48% 0); transform: translate(-3px, 0); }
+  95% { clip-path: inset(74% 0 6% 0); transform: translate(4px, 0); }
+  97% { clip-path: inset(0 0 86% 0); transform: translate(-2px, 0); }
+}
+@keyframes glitch-b {
+  0%, 88%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  89% { clip-path: inset(66% 0 12% 0); transform: translate(5px, 0); }
+  91% { clip-path: inset(18% 0 60% 0); transform: translate(-4px, 0); }
+  93% { clip-path: inset(44% 0 34% 0); transform: translate(3px, 0); }
+  95% { clip-path: inset(4% 0 80% 0); transform: translate(-5px, 0); }
+  97% { clip-path: inset(84% 0 0 0); transform: translate(2px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch, .glitch::before, .glitch::after { animation: none; }
+}

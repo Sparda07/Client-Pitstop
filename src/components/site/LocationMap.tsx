@@ -3,7 +3,7 @@ import { tel } from "@/lib/format";
 
 const q = encodeURIComponent(SITE.mapQuery);
 
-/** "Find us" block above the footer: address, hours, directions button and a dark-styled Google map. */
+/** "Find us" block (Home, About us and Contact pages): address, hours, directions button and a dark-styled Google map. */
 export function LocationMap() {
   return (
     <section aria-labelledby="find-us" className="px-[max(5vw,calc((100vw_-_1180px)/2))] pb-16">

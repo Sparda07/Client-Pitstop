@@ -9,7 +9,7 @@ import { servicesStats } from "../content";
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 /**
- * Services page top: headline with a hand-drawn yellow underline, a fan of service photos
+ * Services page top: headline with a yellow underline that draws in, a fan of service photos
  * that drifts on its own, and a yellow facts bar that slides up underneath.
  */
 export function ServicesHero() {
@@ -36,18 +36,13 @@ export function ServicesHero() {
             Everything your bike{" "}
             <span className="relative inline-block text-brand">
               needs
-              <svg aria-hidden="true" viewBox="0 0 220 24" className="absolute -bottom-3 left-0 h-4 w-full overflow-visible">
-                <motion.path
-                  d="M4 16C40 6 90 4 130 8S200 18 216 10"
-                  fill="none"
-                  stroke="#fdbe0a"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.9, delay: 0.5, ease: "easeInOut" }}
-                />
-              </svg>
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
+                className="absolute -bottom-1 left-0 h-[5px] w-full origin-left rounded-full bg-brand shadow-[0_0_18px_rgba(253,190,10,.45)]"
+              />
             </span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2, ease: EASE }} className="max-w-[46ch] text-[1.1rem] text-soft">

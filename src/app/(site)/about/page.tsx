@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LocationMap } from "@/components/site/LocationMap";
 import { PageHeader } from "@/components/site/PageHeader";
 import { AboutIntro } from "@/modules/about/components/AboutIntro";
 import { OurWork } from "@/modules/about/components/OurWork";
@@ -16,6 +17,7 @@ export default function AboutPage() {
       <AboutIntro />
       <WhyChooseUs />
       <OurWork />
+      <LocationMap />
     </>
   );
 }

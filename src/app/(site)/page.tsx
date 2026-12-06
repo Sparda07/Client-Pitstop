@@ -1,3 +1,4 @@
+import { LocationMap } from "@/components/site/LocationMap";
 import { BookCta } from "@/modules/home/components/BookCta";
 import { FeaturedBikes } from "@/modules/home/components/FeaturedBikes";
 import { BestSellers, FeaturedProducts } from "@/modules/home/components/FeaturedProducts";
@@ -11,7 +12,7 @@ import { loadHomeProducts } from "@/modules/shop/home-products";
 import { getShopProducts } from "@/modules/shop/loadShopProducts";
 import { listPartners } from "@/modules/suppliers/repository";
 
-/** Home: hero, offers, featured products, best sellers, used bikes, partners and why choose us. */
+/** Home: hero, offers, featured products, best sellers, used bikes, partners, why choose us and the map. */
 export default async function HomePage() {
   // One after another on purpose: see src/db/pool.ts.
   const products = await getShopProducts();
@@ -29,6 +30,7 @@ export default async function HomePage() {
       <PartnersStrip partners={partners} />
       <WhyStrip />
       <BookCta />
+      <LocationMap />
     </>
   );
 }

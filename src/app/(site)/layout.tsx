@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import { Footer } from "@/components/site/Footer";
 import { hind, inter } from "@/components/site/fonts";
-import { LocationMap } from "@/components/site/LocationMap";
 import { SiteHeader } from "@/components/site/header/SiteHeader";
 import { TopBar } from "@/components/site/TopBar";
 import { SITE } from "@/config/site";
@@ -30,7 +29,6 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <TopBar />
           <SiteHeader />
           <main>{children}</main>
-          <LocationMap />
           <Footer />
           <CartDrawer />
         </CartProvider>

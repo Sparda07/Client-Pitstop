@@ -58,7 +58,9 @@ export const SITE: SiteInfo = {
   hours: "Thu–Mon 11:00AM – 10:00PM · Tues, Wed closed",
   closedDays: [2, 3], // Tuesday and Wednesday – keep in step with "hours" above
   lowStockAt: 5, // show "Only few left" at or below this number
-  mapQuery: "Chapra Masjid, Pirerbag, Mirpur 2, Dhaka 1216", // map pin: for an exact spot use "23.8041,90.3615" (right-click the place in Google Maps to copy it)
+  // Map pin (Home, About us and Contact pages). This finds the shop's own Google Maps listing
+  // (https://maps.app.goo.gl/2cEHruGxGoEyxzYE9). For an exact spot you can also use "23.7905616,90.3649201".
+  mapQuery: "PitStop1216, North Pirerbag, Dhaka 1216",
 };
 
 export const SERVICES: Service[] = [

@@ -52,12 +52,14 @@ function Row({ s, i }: { s: Service; i: number }) {
         variants={{ hidden: {}, shown: { transition: { staggerChildren: 0.07 } } }}
         className="flex flex-col gap-4"
       >
-        <motion.span
-          variants={fadeUp}
-          aria-hidden="true"
-          className="text-[clamp(3.5rem,8vw,6rem)] leading-none font-semibold text-transparent [-webkit-text-stroke:1.5px_rgba(253,190,10,.55)]"
-        >
-          {String(i + 1).padStart(2, "0")}
+        <motion.span variants={fadeUp} aria-hidden="true" className="w-fit">
+          <span
+            data-text={String(i + 1).padStart(2, "0")}
+            style={{ animationDelay: `${i * 0.8}s` }}
+            className="glitch text-[clamp(3.5rem,8vw,6rem)] leading-none font-semibold text-brand [text-shadow:0_0_30px_rgba(253,190,10,.25)]"
+          >
+            {String(i + 1).padStart(2, "0")}
+          </span>
         </motion.span>
         <motion.h2 variants={fadeUp} className="text-[clamp(1.8rem,3.5vw,2.6rem)] font-light">
           {s.name}
