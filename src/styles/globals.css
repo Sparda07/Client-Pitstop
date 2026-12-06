@@ -129,6 +129,10 @@
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
 }
+@keyframes shine {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
 @keyframes slidein {
   from { transform: translateX(30px); opacity: 0; }
 }

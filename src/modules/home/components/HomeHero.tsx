@@ -7,13 +7,14 @@ import { BookButton } from "@/components/site/header/BookButton";
 import { TrustIcon } from "@/components/site/TrustIcon";
 import { SERVICES, SITE, TRUST } from "@/config/site";
 import { taka, tel } from "@/lib/format";
+import { EngineCard } from "./EngineCard";
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 const LINES = [["Motorcycle"], ["Service", "Point"]];
 
 /**
  * Home hero. The headline rises word by word; on the right a service card tilts in 3D with the
- * mouse while a gear ring turns behind it and trust chips float around it at different depths.
+ * mouse while a gear ring turns behind it; a running engine and trust chips float around it at different depths.
  */
 export function HomeHero() {
   const ref = useRef<HTMLElement>(null);
@@ -179,6 +180,11 @@ export function HomeHero() {
               </div>
             </Depth>
 
+            {/* running engine, front right */}
+            <Depth x={sx} y={sy} amount={20} className="absolute -right-14 -bottom-12 w-[30%] max-[1100px]:-right-8 max-[560px]:-right-2 max-[560px]:-bottom-8 max-[560px]:w-[31%] [transform:translateZ(75px)]">
+              <EngineCard />
+            </Depth>
+
             {/* floating trust chips */}
             {TRUST.slice(0, 3).map((t, i) => (
               <Depth
@@ -186,7 +192,7 @@ export function HomeHero() {
                 x={sx}
                 y={sy}
                 amount={14 + i * 10}
-                className={`absolute [transform:translateZ(90px)] ${["top-[34%] -left-10 max-[560px]:-left-3", "bottom-[24%] -right-10 max-[560px]:-right-2", "-top-5 left-[6%]"][i]}`}
+                className={`absolute [transform:translateZ(90px)] ${["top-[34%] -left-10 max-[560px]:-left-3", "top-[62%] -left-10 max-[560px]:-left-3", "-top-5 left-[6%]"][i]}`}
               >
                 <div
                   style={{ animationDelay: `${i * 0.9}s` }}
