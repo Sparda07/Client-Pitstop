@@ -10,6 +10,7 @@ import { takaAdmin as taka } from "@/lib/format";
 import { api, errorText, type Toast } from "@/modules/admin/api-client";
 import type { Intent } from "@/modules/admin/intents";
 import type { SectionKey } from "@/modules/admin/sections";
+import { firstName, greeting } from "../greeting";
 import { PRESETS, rangeFor, type Preset } from "../range";
 import type { Dashboard, Kpi } from "../types";
 import { MoneyStrip, NeedsAttention, QuickActions, RecentOrders, StatusBar, TopProducts, UpcomingBookings } from "./Lists";
@@ -21,16 +22,14 @@ interface Props {
   toast: Toast;
   /** an order was confirmed here: the shell reloads orders and stock */
   onOrdersChanged: () => void;
+  /** the logged-in person's name, for "Good morning, Rana" */
+  name: string;
 }
 
 const chip = "cursor-pointer rounded-full border px-3.5 py-[.42rem] font-sans text-[.82rem] font-medium transition-colors";
-const greeting = () => {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-};
 
 /** The admin home: how the shop is doing and what needs doing, for a chosen period. */
-export function DashboardPage({ go, toast, onOrdersChanged }: Props) {
+export function DashboardPage({ go, toast, onOrdersChanged, name }: Props) {
   const today = todayDhaka();
   const [preset, setPreset] = useState<Preset | "custom">("30d");
   const [custom, setCustom] = useState(rangeFor("30d", today));
@@ -67,7 +66,7 @@ export function DashboardPage({ go, toast, onOrdersChanged }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[.85rem] text-muted">{formatLong(today)}</p>
-          <p className="text-[1.5rem] font-semibold tracking-[-.01em]">{greeting()} 👋</p>
+          <p className="text-[1.5rem] font-semibold tracking-[-.01em]">{greeting(new Date().getHours(), firstName(name))} 👋</p>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Period">
           {PRESETS.map(([k, label]) => (

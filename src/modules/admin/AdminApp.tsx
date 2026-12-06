@@ -138,7 +138,7 @@ export function AdminApp() {
   const sidebar = { section, sections: sectionsFor(user.role), go: (k: SectionKey) => go(k), badges, me: user, onLogout: logout };
 
   const content: Record<SectionKey, React.ReactNode> = {
-    dashboard: <DashboardPage go={go} toast={toast} onOrdersChanged={() => (loadOrders(true), loadProducts())} />,
+    dashboard: <DashboardPage go={go} toast={toast} onOrdersChanged={() => (loadOrders(true), loadProducts())} name={user.name} />,
     orders: <OrdersTab orders={orders} setOrders={setOrders} toast={toast} reloadProducts={loadProducts} intent={intentFor("orders")} onIntentDone={intentDone} />,
     bookings: <BookingsSection bookings={bookings} setBookings={setBookings} toast={toast} />,
     products: <ProductsTab items={items} setItems={setItems} toast={toast} reload={loadProducts} intent={intentFor("products")} onIntentDone={intentDone} />,
